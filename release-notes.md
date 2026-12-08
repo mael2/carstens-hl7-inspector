@@ -1,8 +1,10 @@
 # Release Notes #
 
-## 2.9.0 (Unreleased)
+## 3.0.0 (2026-12-08)
 
 * 🔀 CHANGE Application display name renamed to "Carsten's HL7 Inspector"
+* 🔀 CHANGE Runtime upgraded from Amazon Corretto JDK 11 to Amazon Corretto JDK 21
+* 🔀 CHANGE UI look and feel switched from WebLaF to FlatLaf
 * 💣 BUGFIX Empty message list after multi-message file import. Fixed
 * 💣 BUGFIX Received messages increased the counter but did not appear in the list. Fixed
 * 💣 BUGFIX Import of multi-message files could fail with a null encoding. Fixed

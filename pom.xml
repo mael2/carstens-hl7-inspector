@@ -12,7 +12,7 @@
     <groupId>de.elomagic</groupId>
     <artifactId>hl7inspector-parent</artifactId>
     <!-- version should contain 3 digits because of Choco -->
-    <version>2.9.0-SNAPSHOT</version>
+    <version>3.0.0</version>
     <packaging>pom</packaging>
 
     <name>Carsten's HL7 Inspector Project Root</name>

@@ -1,15 +1,23 @@
-# Carsten's HL7 Inspector #
+# In Memory of Carsten Rambow. A great developer and colleague. May he rest in peace.
 
-## What is this HL7 Inspector ? ###
+## I'm not a developer, but with the help of AI, his legacy will live on.
 
-[![Downloads](https://img.shields.io/badge/Downloads-gray)](https://bitbucket.org/crambow/hl7inspector/wiki/Home#markdown-header-downloads/)
-[![GPLv3 License](https://img.shields.io/badge/License-GPL%20v3-orange.svg)](https://www.gnu.org/licenses/gpl-3.0.txt)
-[![Bitbucket issues](https://img.shields.io/bitbucket/issues/crambow/hl7inspector.svg)](https://Bitbucket.org/crambow/hl7inspector/issues)
-[![Bitbucket pipeline](https://img.shields.io/bitbucket/pipelines/crambow/hl7inspector/develop.svg)](https://bitbucket.org/crambow/hl7inspector/addon/pipelines/home)
+# Carsten's HL7 Inspector
 
-The HL7 Inspector is a useful open source tool for integration the HL7 Version 2 in a health care environmental.
-It will help you to minimize the time for tuning the HL7 communication between systems such 
-as HIS and RIS by analyzing and validating HL7 messages. 
+[![License: GPL v3](https://img.shields.io/badge/License-GPLv3-blue.svg)](https://www.gnu.org/licenses/gpl-3.0)
+[![Java](https://img.shields.io/badge/Java-21-orange.svg)](https://docs.aws.amazon.com/corretto/latest/corretto-21-ug/what-is-corretto-21.html)
+[![Version](https://img.shields.io/badge/version-3.0-informational.svg)](https://github.com/mael2/carstens-hl7-inspector)
+
+Copyright (c) 2000-present Carsten Rambow
+
+## What is Carsten's HL7 Inspector?
+
+Carsten's HL7 Inspector is an open source desktop tool for integrating HL7 Version 2 in a health care environment.
+It helps minimize the time needed to tune HL7 communication between systems such as HIS and RIS by analyzing and validating HL7 messages.
+
+Current development line: **3.0** (Java 21 / Amazon Corretto, UI based on FlatLaf).
+
+Repository: [https://github.com/mael2/carstens-hl7-inspector](https://github.com/mael2/carstens-hl7-inspector)
 
 ### Features
 
@@ -22,65 +30,73 @@ as HIS and RIS by analyzing and validating HL7 messages.
 
 ### Release Notes
 
-Release notes can be read [here](https://bitbucket.org/crambow/hl7inspector/src/master/release-notes.md). 
+Release notes can be read [here](release-notes.md).
 
 ## License
 
-The HL7 Inspector is distributed under GNU Public License, Version 3.0. For license terms, see COPYING.
+Carsten's HL7 Inspector is distributed under the GNU General Public License, Version 3.0 (GPLv3). For license terms, see [COPYING](COPYING).
 
-## Prebuild binaries and setups
+## Prebuilt binaries and setups
 
-The easiest way to install the HL7 Inspector on Windows PC is Chocolatey. [Chocolatey](https://chocolatey.org/) is a software management solution.
+Prebuilt binaries and installers are intended to be published on the
+[GitHub Releases](https://github.com/mael2/carstens-hl7-inspector/releases) page when available.
 
-Just enter the following commands in your console to install the latest version of HL7 Inspector
+Windows distributions (setup / portable) embed an Amazon Corretto 21 runtime, so a separate Java installation is not required to run those packages.
 
-```cinst hl7inspector```
- 
-For other operating systems or a downloadable setup, you will find precompiled binaries and setups 
-[here](https://bitbucket.org/crambow/hl7inspector/wiki/Home).
+A Chocolatey package named `hl7inspector` was previously published for Windows. Prefer GitHub Releases for current 3.0 builds.
+
+## Requirements to build from source
+
+* JDK 21 (Amazon Corretto 21 recommended; project target is Java 21)
+* Maven 3.9+ (or use the included Maven Wrapper `mvnw` / `mvnw.cmd`)
 
 ## How to compile only the source code
 
 ```
-> git clone https://crambow@bitbucket.org/crambow/hl7inspector.git
+> git clone https://github.com/mael2/carstens-hl7-inspector.git
+> cd carstens-hl7-inspector
 > mvnw clean install
 ```
 
-### How to build Windows binaries
+### How to build Windows setup
 
 ```
-> git clone https://crambow@bitbucket.org/crambow/hl7inspector.git
+> git clone https://github.com/mael2/carstens-hl7-inspector.git
+> cd carstens-hl7-inspector
 > mvnw clean install -P windows-setup
 ```
 
 ### How to build Windows portable
 
 ```
-> git clone https://crambow@bitbucket.org/crambow/hl7inspector.git
+> git clone https://github.com/mael2/carstens-hl7-inspector.git
+> cd carstens-hl7-inspector
 > mvnw clean install -P windows-portable
 ```
 
 ### How to build Linux x64 binaries
 
 ```
-> git clone https://crambow@bitbucket.org/crambow/hl7inspector.git
+> git clone https://github.com/mael2/carstens-hl7-inspector.git
+> cd carstens-hl7-inspector
 > mvnw clean install -P linux-distribution
 ```
 
-### How to build MacOS binaries
+### How to build macOS binaries
 
-Works only on Mac OS and linux systems
+Works on macOS and Linux hosts. Maven profile id: `macos-x86-setup`.
 
 ```
-> git clone https://crambow@bitbucket.org/crambow/hl7inspector.git
-> mvnw clean install -P macos-setup
+> git clone https://github.com/mael2/carstens-hl7-inspector.git
+> cd carstens-hl7-inspector
+> mvnw clean install -P macos-x86-setup
 ```
 
 ## Contribution
 
 ### Git branches
 
-* Master contains upcoming features for the next minor version
-* Each released minor version gets his own branches. Only the latest branch will be supported with bug fixes.
-* Branch "develop" is deprecated
-
+* `main` is the primary branch on GitHub
+* Feature / migration work may live on dedicated branches (for example `cursor/java21-migration`)
+* Each released minor version may keep its own support branch; only the latest is expected to receive bug fixes
+* Branch `develop` is deprecated

@@ -31,7 +31,7 @@ public class OpenProjectPageAction extends AbstractThenDoAction {
 
     public OpenProjectPageAction() {
         setName("visit_project_page_dots");
-        setShortDescription("visit_project_page_on_bitbucket");
+        setShortDescription("visit_project_page_on_github");
         setSmallIcon("clear.png");
 
         thenDo(e -> PlatformTool.browse(ApplicationProperties.getHomepageUrl()));

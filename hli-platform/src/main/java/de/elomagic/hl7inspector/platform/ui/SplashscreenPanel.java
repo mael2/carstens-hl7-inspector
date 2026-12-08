@@ -21,6 +21,7 @@
 package de.elomagic.hl7inspector.platform.ui;
 
 import de.elomagic.hl7inspector.platform.ApplicationProperties;
+import de.elomagic.hl7inspector.platform.ui.components.LinkLabel;
 import de.elomagic.hl7inspector.platform.utils.LocaleTool;
 
 import org.jetbrains.annotations.NotNull;
@@ -45,12 +46,13 @@ public class SplashscreenPanel extends JPanel {
         setOpaque(true);
 
         JLabel topSpacer = new JLabel();
-        topSpacer.setPreferredSize(new Dimension(1, 200));
+        // Keep splash art visible, but leave enough room so the bottom link is not clipped.
+        topSpacer.setPreferredSize(new Dimension(1, 185));
 
         JLabel leftSpacer = new JLabel();
         leftSpacer.setPreferredSize(new Dimension(120, 1));
 
-        JLabel title = createLabel(LocaleTool.get("hl7_inspector") + " " + ApplicationProperties.getVersion() + " (" + ApplicationProperties.getBranchName() + ")");
+        JLabel title = createLabel(LocaleTool.get("hl7_inspector") + " " + ApplicationProperties.getVersion());
         title.setFont(title.getFont().deriveFont(Font.BOLD));
         title.setFont(title.getFont().deriveFont(20f));
 
@@ -59,13 +61,12 @@ public class SplashscreenPanel extends JPanel {
         centerPanel.setLayout(new BoxLayout(centerPanel, BoxLayout.Y_AXIS));
         centerPanel.add(title);
         centerPanel.add(createLabel(LocaleTool.get("build_on_arg", ApplicationProperties.getBuildDate())));
-        centerPanel.add(createLabel(" "));
-        centerPanel.add(createLabel(LocaleTool.get("contact_arg", "hl7inspector.dev@elomagic.de")));
+        centerPanel.add(createLabel(LocaleTool.get("continued_as_open_source_on_github")));
+        centerPanel.add(createGithubLinkLabel());
         centerPanel.add(createLabel(LocaleTool.get("developed_under_gnu_public_license")));
         centerPanel.add(createLabel(" "));
         centerPanel.add(createLabel(LocaleTool.get("runtime_version_arg", System.getProperty("java.version"))));
         centerPanel.add(createLabel(LocaleTool.get("vm_by_3args", System.getProperty("java.vm.name"), System.getProperty("java.vm.version"), System.getProperty("java.vendor"))));
-        centerPanel.add(createLabel(" "));
         centerPanel.add(createLabel(LocaleTool.get("copyright")));
 
         add(topSpacer, BorderLayout.NORTH);
@@ -85,6 +86,14 @@ public class SplashscreenPanel extends JPanel {
         label.setFont(Font.decode("Tahoma"));
         label.setFont(label.getFont().deriveFont(13f));
 
+        return label;
+    }
+
+    private LinkLabel createGithubLinkLabel() {
+        String url = ApplicationProperties.getHomepageUrl();
+        LinkLabel label = LinkLabel.forUrl(url);
+        label.setOpaque(false);
+        label.setFont(Font.decode("Tahoma").deriveFont(13f));
         return label;
     }
 

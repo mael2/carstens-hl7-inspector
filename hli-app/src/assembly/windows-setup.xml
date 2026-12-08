@@ -51,7 +51,7 @@
     </fileSets>
     <files>
         <file>
-            <source>${basedir}/target/hl7inspector.exe</source>
+            <source>${basedir}/target/${app.fs.name}.exe</source>
             <outputDirectory>.</outputDirectory>
             <filtered>false</filtered>
         </file>

@@ -5,7 +5,7 @@
     <parent>
         <groupId>de.elomagic</groupId>
         <artifactId>hl7inspector-parent</artifactId>
-        <version>2.9.0-SNAPSHOT</version>
+        <version>3.0.0</version>
     </parent>
 
     <artifactId>hl7inspector</artifactId>
@@ -28,6 +28,8 @@
         <corretto.macos-x64.md5>c28bd94de260ba0de8b37dfee2ecf5ab</corretto.macos-x64.md5>
 
         <distributionWinSetupPath>.\target\distribution\windows-setup</distributionWinSetupPath>
+        <!-- Filesystem-safe product name (no apostrophe), aligned with NSIS APP_FS_NAME -->
+        <app.fs.name>Carstens HL7 Inspector</app.fs.name>
     </properties>
 
     <dependencies>
@@ -159,6 +161,7 @@
     </dependencies>
 
     <build>
+        <finalName>${app.fs.name}-${project.version}</finalName>
         <resources>
             <resource>
                 <directory>src/main/resources</directory>
@@ -356,8 +359,8 @@
                                 <goals><goal>launch4j</goal></goals>
                                 <configuration>
                                     <headerType>gui</headerType>
-                                    <outfile>target/hl7inspector.exe</outfile>
-                                    <jar>target/${project.artifactId}-${project.version}.jar</jar>
+                                    <outfile>target/${app.fs.name}.exe</outfile>
+                                    <jar>target/${project.build.finalName}.jar</jar>
                                     <icon>src/setup/win/resources/application.ico</icon>
                                     <jre>
                                         <minVersion>21.0.0</minVersion>
@@ -377,7 +380,7 @@
                                         <txtProductVersion>${project.version}</txtProductVersion>
                                         <productName>Carsten's HL7 Inspector</productName>
                                         <internalName>${project.name}</internalName>
-                                        <originalFilename>hl7inspector.exe</originalFilename>
+                                        <originalFilename>${app.fs.name}.exe</originalFilename>
                                     </versionInfo>
                                 </configuration>
                             </execution>
@@ -507,8 +510,8 @@
                                 <goals><goal>launch4j</goal></goals>
                                 <configuration>
                                     <headerType>gui</headerType>
-                                    <outfile>target/hl7inspector.exe</outfile>
-                                    <jar>target/${project.artifactId}-${project.version}.jar</jar>
+                                    <outfile>target/${app.fs.name}.exe</outfile>
+                                    <jar>target/${project.build.finalName}.jar</jar>
                                     <icon>src/setup/win/resources/application.ico</icon>
                                     <jre>
                                         <minVersion>21.0.0</minVersion>
@@ -528,7 +531,7 @@
                                         <txtProductVersion>${project.version}</txtProductVersion>
                                         <productName>Carsten's HL7 Inspector</productName>
                                         <internalName>${project.name}</internalName>
-                                        <originalFilename>hl7inspector.exe</originalFilename>
+                                        <originalFilename>${app.fs.name}.exe</originalFilename>
                                     </versionInfo>
                                 </configuration>
                             </execution>
@@ -549,7 +552,7 @@
                                     <descriptors>
                                         <descriptor>src/assembly/windows-portable.xml</descriptor>
                                     </descriptors>
-                                    <finalName>${project.artifactId}-${project.version}</finalName>
+                                    <finalName>${project.build.finalName}</finalName>
                                 </configuration>
                             </execution>
                         </executions>

@@ -42,7 +42,7 @@ RequestExecutionLevel admin
 !define MUI_ABORTWARNING
 !define MUI_ICON "${PROJECT_FOLDER}\src\setup\win\resources\application.ico"
 !define MUI_UNICON "${PROJECT_FOLDER}\src\setup\win\resources\application.ico"
-!define MUI_FINISHPAGE_RUN "$INSTDIR\hl7inspector.exe"
+!define MUI_FINISHPAGE_RUN "$INSTDIR\${APP_FS_NAME}.exe"
 
 # --------------------------------
 # Pages
@@ -145,10 +145,10 @@ Section "${APP_NAME} ${APP_VERSION}" SecDummy
     CreateDirectory "$SMPROGRAMS\${APP_FS_NAME}"
 
     CreateShortCut "${APP_START_MENU}\Uninstall ${APP_NAME} (64-bit).lnk" "$INSTDIR\${APP_UNINSTALL}" "" "$INSTDIR\${APP_UNINSTALL}" 0
-    CreateShortCut "${APP_START_MENU}\${APP_NAME} (64-bit).lnk" "$INSTDIR\hl7inspector.exe" "" "$INSTDIR\application.ico" 0
+    CreateShortCut "${APP_START_MENU}\${APP_NAME} (64-bit).lnk" "$INSTDIR\${APP_FS_NAME}.exe" "" "$INSTDIR\application.ico" 0
     CreateShortCut "${APP_START_MENU}\Samples.lnk" "$INSTDIR\samples" "" "$INSTDIR\samples"
 
-    CreateShortCut "$DESKTOP\${APP_FS_NAME}.lnk" "$INSTDIR\hl7inspector.exe" "" "$INSTDIR\application.ico" 0
+    CreateShortCut "$DESKTOP\${APP_FS_NAME}.lnk" "$INSTDIR\${APP_FS_NAME}.exe" "" "$INSTDIR\application.ico" 0
 
     # Create uninstaller
     WriteUninstaller "$INSTDIR\${APP_UNINSTALL}"
