@@ -753,7 +753,7 @@
                                     <descriptors>
                                         <descriptor>src/assembly/macos-x64.xml</descriptor>
                                     </descriptors>
-                                    <finalName>${project.name} ${project.version} (MacOS-x64)</finalName>
+                                    <finalName>${app.fs.name}-${project.version}-macos-x64</finalName>
                                     <appendAssemblyId>false</appendAssemblyId>
                                     <outputDirectory>${project.build.directory}/</outputDirectory>
                                 </configuration>
