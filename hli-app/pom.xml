@@ -630,7 +630,7 @@
                                     <descriptors>
                                         <descriptor>src/assembly/linux-distribution.xml</descriptor>
                                     </descriptors>
-                                    <finalName>${project.artifactId}-${project.version}</finalName>
+                                    <finalName>${app.fs.name}-${project.version}</finalName>
                                 </configuration>
                             </execution>
                         </executions>
