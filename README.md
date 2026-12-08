@@ -9,6 +9,7 @@
 [![Version](https://img.shields.io/badge/version-3.0-informational.svg)](https://github.com/mael2/carstens-hl7-inspector)
 
 Copyright (c) 2000-present Carsten Rambow
+Original Source Code: https://bitbucket.org/crambow/hl7inspector/src/master/
 
 ## What is Carsten's HL7 Inspector?
 
