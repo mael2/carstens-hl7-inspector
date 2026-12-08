@@ -1,0 +1,86 @@
+<!-- Inspired by https://github.com/mgarin/weblaf/blob/master/modules/demo/src/com/alee/demo/skin/resources/demo-dark-extension.xml -->
+<skin xmlns="http://weblookandfeel.com/XmlSkinExtension">
+
+    <!-- Extension settings -->
+    <id>weblaf.dark.extension</id>
+    <class>de.elomagic.hl7inspector.platform.ui.themes.SkinDarkExtension</class>
+    <extends>weblaf.dark.skin</extends>
+
+    <!-- Common panel extension -->
+    <style type="panel" id="panel-gradient-y">
+        <component>
+            <opaque>true</opaque>
+        </component>
+        <painter>
+            <decorations>
+                <decoration>
+                    <BoundsShape/>
+                    <GradientBackground>
+                        <color>111,115,117</color>
+                        <color>77,81,83</color>
+                    </GradientBackground>
+                </decoration>
+            </decorations>
+        </painter>
+    </style>
+
+    <!-- Dialog-banner -->
+    <style type="panel" id="dialog-banner">
+        <component>
+            <opaque>true</opaque>
+        </component>
+        <painter>
+            <decorations>
+                <decoration>
+                    <BoundsShape/>
+                    <GradientBackground>
+                        <color>111,115,117</color>
+                        <color>77,81,83</color>
+                    </GradientBackground>
+                </decoration>
+            </decorations>
+        </painter>
+    </style>
+
+    <!-- TextLineNumber class -->
+    <style type="panel" id="panel-text-lines">
+        <component>
+            <opaque>true</opaque>
+            <!--<foreground>101,101,101</foreground>-->
+            <foreground>127,127,127</foreground>
+        </component>
+    </style>
+
+    <!-- ButtonBar -->
+    <style type="panel" id="button-bar">
+        <component>
+            <opaque>true</opaque>
+            <background>106,110,112</background>
+        </component>
+    </style>
+
+    <style type="label" id="label-gradient">
+        <component>
+            <opaque>true</opaque>
+        </component>
+        <painter>
+            <decorations>
+                <decoration>
+                    <BoundsShape/>
+                    <GradientBackground>
+                        <color>111,115,117</color>
+                        <color>77,81,83</color>
+                    </GradientBackground>
+                </decoration>
+            </decorations>
+        </painter>
+    </style>
+
+    <style type="tree" id="tree-line-style-none">
+        <painter>
+            <paintLines>false</paintLines>
+            <dashedLines>false</dashedLines>
+        </painter>
+    </style>
+
+</skin>

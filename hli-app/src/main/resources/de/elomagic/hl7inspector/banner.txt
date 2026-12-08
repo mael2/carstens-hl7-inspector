@@ -1,0 +1,9 @@
+${AnsiColor.BRIGHT_MAGENTA} _   _  _      ______  _____                                 _
+${AnsiColor.BRIGHT_MAGENTA}| | | || |    |___  / |_   _|                               | |
+${AnsiColor.BRIGHT_MAGENTA}| |_| || |       / /    | |   _ __   ___  _ __    ___   ___ | |_   ___   _ __
+${AnsiColor.BRIGHT_MAGENTA}|  _  || |      / /     | |  | '_ \ / __|| '_ \  / _ \ / __|| __| / _ \ | '__|
+${AnsiColor.BRIGHT_MAGENTA}| | | || |____./ /     _| |_ | | | |\__ \| |_) ||  __/| (__ | |_ | (_) || |
+${AnsiColor.BRIGHT_MAGENTA}\_| |_/\_____/\_/      \___/ |_| |_||___/| .__/  \___| \___| \__| \___/ |_|
+${AnsiColor.BRIGHT_MAGENTA}                                         | |
+${AnsiColor.BRIGHT_MAGENTA}                                         |_|
+${application.title} ${application.formatted-version}

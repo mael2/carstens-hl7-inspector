@@ -1,0 +1,173 @@
+# Check our guides at https://confluence.atlassian.com/x/zd-5Mw for more examples.
+# Only use spaces to indent your .yml configuration.
+# -----
+# You can specify a custom docker image from Docker Hub as your build environment.
+#image: maven:3.6.3-amazoncorretto-8 # https://confluence.atlassian.com/bitbucket/use-docker-images-as-build-environments-792298897.html
+#image: atlassian/default-image:2
+image: maven:3.6.3-jdk-11
+
+clone:
+  depth: full
+
+options:
+    max-time: 10
+
+pipelines:
+  default:
+    - step:
+        name: Testing code
+        trigger: automatic
+        caches:
+          - mymavenrepository
+        script:
+          - mvn help:evaluate -Dexpression=settings.localRepository -DskipOWASP=true
+          - mvn -DskipOWASP=true -B verify
+          # - export CODECOV_TOKEN="$CODECOV_API_KEY"
+          # - if [ $? -eq 0 ]; then bash <(curl -s https://codecov.io/bash); fi
+  branches:
+    '{develop,v*}':
+      - step:
+          name: Testing code
+          trigger: automatic
+          caches:
+            - mymavenrepository
+          script:
+            - mvn help:evaluate -Dexpression=settings.localRepository
+            - mvn -B -DskipOWASP=true clean test
+      - step:
+          name: Building snapshot binaries
+          trigger: automatic
+          caches:
+            - mymavenrepository
+          script:
+            - apt-get -y update
+            - apt-get -y install genisoimage nsis
+            - mvn -B -DskipOWASP=true -DskipTests=true -P windows-portable,linux-distribution,macos-x86-setup,windows-setup,distribution-javaless clean install package
+            - version=`cat hli-app/target/classes/version.number`
+            - printf -v date "$(date -Is)" -1
+            - echo "{    \"version\":\"${version}\",    \"date\":\"${date}\",    \"url\":\"https://https://bitbucket.org/crambow/hl7inspector/downloads\",    \"channel\":\"SNAPSHOT\"}" > hli-app/target/manifest-snapshot.json
+            - ls -l ./hli-app/target
+          artifacts:
+            - hli-app/target/*.gz
+            - hli-app/target/*.zip
+            - hli-app/target/*.exe
+            - hli-app/target/classes/version.number
+            - hli-app/target/manifest-snapshot.json
+      - step:
+          name: Uploading snapshot binaries to hl7inspector.com
+          trigger: automatic
+          script:
+            - version=`cat hli-app/target/classes/version.number`
+            - target=$CDN_USER@$CDN_HOSTNAME:$CDN_PATH/snapshot/v$version/
+            - cp "./hli-app/target/HL7 Inspector ${version}-x64 Setup.exe" "./hli-app/target/HL7 Inspector LATEST-SNAPSHOT-x64 Setup.exe"
+            - echo Calculate and upload SHA256 hash
+            - sha256sum -b "hli-app/target/HL7 Inspector ${version}-x64 Setup.exe" | awk '{ print $1 }' > "hli-app/target/HL7 Inspector ${version}-x64 Setup.sha256"
+            - ls -l ./hli-app/target
+            - echo Upload snapshot binaries version $version to hl7inspector.com
+            - ssh $CDN_USER@$CDN_HOSTNAME "mkdir -p $CDN_PATH/snapshot/v$version"
+            - scp "./hli-app/target/hl7inspector-$version-javaless.zip" $target
+            - scp "./hli-app/target/hl7inspector-$version-linux-x64.tar.gz" $target
+            - scp "./hli-app/target/hl7inspector-$version-windows-portable.zip" $target
+            - scp "./hli-app/target/HL7 Inspector $version (MacOS-x64).zip" $target
+            - scp "./hli-app/target/HL7 Inspector $version-x64 Setup.exe" $target
+            - scp "./hli-app/target/HL7 Inspector $version-x64 Setup.sha256" $target
+            - echo Update manifest on Bitbucket $url
+            - url=https://api.bitbucket.org/2.0/repositories/crambow/hl7inspector/downloads
+            - curl -s -u $BB_TOKEN -X POST $url -F files=@"hli-app/target/manifest-snapshot.json"
+          artifacts:
+            - hli-app/target/classes/version.number
+  tags:
+    v2.*:
+      - step:
+          name: Testing code
+          trigger: automatic
+          caches:
+            - mymavenrepository
+          script:
+            - mvn -B -DskipOWASP=false clean test
+      - step:
+          name: DryRun of releasing and tagging in Git
+          trigger: automatic
+          caches:
+            - mymavenrepository
+          script:
+            - git config --global user.email "$GIT_USER_EMAIL"
+            - git config --global user.name "$GIT_USER_NAME"
+            - mvn -B -DdryRun=true -DskipOWASP=true -DskipTests=false release:clean release:prepare
+      - step:
+          name: Releasing and tagging in Git
+          trigger: automatic
+          caches:
+            - mymavenrepository
+          script:
+            - bash validate-release-configuration.sh  # Do the best we can to ensure we have the SSH keys and env variables in place before we try to prepare a release.
+            - apt-get -y update
+            - apt-get -y install genisoimage nsis
+            - git config --global user.email "$GIT_USER_EMAIL"
+            - git config --global user.name "$GIT_USER_NAME"
+            - git checkout $BITBUCKET_BRANCH
+            - mvn -B -DskipOWASP=true -DskipTests=true -DscmCommentPrefix="[skip ci]" -P windows-portable,linux-distribution,macos-x86-setup,windows-setup,distribution-javaless release:clean release:prepare
+            - version=`cat hli-app/target/classes/version.number`
+            - printf -v date "$(date -Is)" -1
+            - echo "{    \"version\":\"${version}\",    \"date\":\"${date}\",    \"url\":\"https://https://bitbucket.org/crambow/hl7inspector/downloads\",    \"channel\":\"RELEASE\"}" > hli-app/target/manifest.json
+            - ls -l ./hli-app/target
+          artifacts:
+            - hli-app/target/*.gz
+            - hli-app/target/*.zip
+            - hli-app/target/*.exe
+            - hli-app/target/classes/version.number
+            - hli-app/target/manifest.json
+#      - step:
+#          name: Signing Windows setup code
+#          trigger: automatic
+#          script:
+#            - apt-get -y install mono-devel
+#            - signcode ....
+#          artifacts:
+#            - target/*.gz
+#            - target/*.zip
+#            - target/*.dmg
+#            - target/*.exe
+#            - target/classes/version.number
+#            - target/manifest.json
+      - step:
+          name: Uploading binaries to hl7inspector.com
+          trigger: automatic
+          script:
+            - version=`cat hli-app/target/classes/version.number`
+            - target=$CDN_USER@$CDN_HOSTNAME:$CDN_PATH/stable/v$version/
+            - echo Calculate and upload SHA256 hash
+            - sha256sum -b "hli-app/target/HL7 Inspector $version-x64 Setup.exe" | awk '{ print $1 }' > "hli-app/target/HL7 Inspector ${version}-x64 Setup.sha256"
+            - ls -l ./hli-app/target
+            - echo Upload binaries $version to hl7inspector.com
+            - ssh $CDN_USER@$CDN_HOSTNAME "mkdir -p $CDN_PATH/stable/v$version"
+            - scp "./hli-app/target/hl7inspector-$version-javaless.zip" $target
+            - scp "./hli-app/target/hl7inspector-$version-linux-x64.tar.gz" $target
+            - scp "./hli-app/target/hl7inspector-$version-windows-portable.zip" $target
+            - scp "./hli-app/target/HL7 Inspector $version (MacOS-x64).zip" $target
+            - scp "./hli-app/target/HL7 Inspector $version-x64 Setup.exe" $target
+            - scp "./hli-app/target/HL7 Inspector $version-x64 Setup.sha256" $target
+            - echo Uploading released binaries $version to Bitbucket $url
+            - url=https://api.bitbucket.org/2.0/repositories/crambow/hl7inspector/downloads
+            - curl -s -u $BB_TOKEN -X POST $url -F files=@"hli-app/target/manifest.json"
+          artifacts:
+            - hli-app/target/classes/version.number
+      - step:
+          name: Trigger Chocolatey pipline
+          trigger: automatic
+          script:
+            - version=`cat hli-app/target/classes/version.number`
+            - pipe: atlassian/trigger-pipeline:4.2.1
+              variables:
+                BITBUCKET_USERNAME: $BITBUCKET_USERNAME
+                BITBUCKET_APP_PASSWORD: $BITBUCKET_APP_PASSWORD
+                REPOSITORY: 'hl7inspector-choco-x64'
+                BRANCH_NAME: 'main'
+                PIPELINE_VARIABLES: >
+                  [{
+                    "key": "VERSION",
+                    "value": "$version"
+                  }]
+definitions:
+  caches:
+    mymavenrepository: /root/.m2/repository
