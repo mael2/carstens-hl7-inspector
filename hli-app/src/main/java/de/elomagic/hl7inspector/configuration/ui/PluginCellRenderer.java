@@ -20,28 +20,27 @@
  */
 package de.elomagic.hl7inspector.configuration.ui;
 
-import com.alee.laf.list.ListCellParameters;
-import com.alee.laf.list.WebListCellRenderer;
-
 import org.pf4j.PluginDescriptor;
 
 import javax.swing.BorderFactory;
+import javax.swing.DefaultListCellRenderer;
 import javax.swing.JList;
 import java.awt.Component;
 import java.text.MessageFormat;
 
-public class PluginCellRenderer extends WebListCellRenderer<PluginDescriptor, JList<PluginDescriptor>, ListCellParameters<PluginDescriptor, JList<PluginDescriptor>>> {
+public class PluginCellRenderer extends DefaultListCellRenderer {
 
     @Override
-    public Component getListCellRendererComponent(JList list, Object value, int index, boolean isSelected, boolean cellHasFocus) {
-        PluginDescriptor pd = (PluginDescriptor)value;
-
-        String pattern = "<html><b>{0}</b><br><small>{1}</small><br><small>{2}</small></<html>";
-
-        String text = MessageFormat.format(pattern, pd.getPluginDescription(), pd.getVersion(), pd.getPluginId());
+    public Component getListCellRendererComponent(JList<?> list, Object value, int index, boolean isSelected, boolean cellHasFocus) {
+        super.getListCellRendererComponent(list, value, index, isSelected, cellHasFocus);
 
         setBorder(BorderFactory.createEmptyBorder(4, 4, 4, 4));
-        setText(text);
+        if (value instanceof PluginDescriptor pd) {
+            String pattern = "<html><b>{0}</b><br><small>{1}</small><br><small>{2}</small></html>";
+            setText(MessageFormat.format(pattern, pd.getPluginDescription(), pd.getVersion(), pd.getPluginId()));
+        } else {
+            setText("");
+        }
 
         return this;
     }

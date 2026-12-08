@@ -20,15 +20,10 @@
  */
 package de.elomagic.hl7inspector.app.desktop.messagelist;
 
-import com.alee.extended.image.WebImage;
-import com.alee.laf.button.WebToggleButton;
-import com.alee.laf.panel.WebPanel;
-import com.alee.laf.text.WebTextField;
-import com.alee.laf.window.WebFrame;
-import com.alee.managers.style.StyleId;
-import com.alee.utils.SwingUtils;
+import com.formdev.flatlaf.FlatClientProperties;
 
 import de.elomagic.hl7inspector.app.editor.ui.MessageEditorDocument;
+import de.elomagic.hl7inspector.platform.ui.UIFactory;
 import de.elomagic.hl7inspector.platform.ui.find.ui.actions.FindCaseSensitiveAction;
 import de.elomagic.hl7inspector.shared.hl7.model.Message;
 import de.elomagic.hl7inspector.platform.events.EventMessengerProcessor;
@@ -45,19 +40,24 @@ import org.springframework.beans.factory.BeanFactory;
 import org.springframework.context.annotation.Scope;
 import org.springframework.stereotype.Component;
 
+import javax.swing.JFrame;
+import javax.swing.JLabel;
 import javax.swing.JList;
 import javax.swing.JPanel;
+import javax.swing.JTextField;
 import javax.swing.JToggleButton;
 import javax.swing.ListSelectionModel;
 import java.awt.BorderLayout;
 import java.awt.MouseInfo;
 import java.awt.Point;
 import java.awt.event.KeyEvent;
+import java.awt.event.WindowAdapter;
+import java.awt.event.WindowEvent;
 import java.util.stream.Collectors;
 
 @Component
 @Scope("singleton")
-public class FindMessagesWindow extends WebFrame<FindMessagesWindow> {
+public class FindMessagesWindow extends JFrame {
 
     private final transient BeanFactory beanFactory;
     private final transient EventMessengerProcessor eventMessengerProcessor;
@@ -67,7 +67,7 @@ public class FindMessagesWindow extends WebFrame<FindMessagesWindow> {
     private JToggleButton cbCaseSensitive;
 
     public FindMessagesWindow(BeanFactory beanFactory, EventMessengerProcessor eventMessengerProcessor, MessageListModel model) {
-        super(StyleId.frameDecorated);
+        super();
 
         this.beanFactory = beanFactory;
         this.eventMessengerProcessor = eventMessengerProcessor;
@@ -78,10 +78,13 @@ public class FindMessagesWindow extends WebFrame<FindMessagesWindow> {
 
     private void initUI() {
         setTitle(LocaleTool.get("find_in_messages"));
-        setDisplayMaximizeButton(false);
-        setDisplayMinimizeButton(false);
         setSize(360, 480);
-        setCloseOnFocusLoss(true);
+        addWindowFocusListener(new WindowAdapter() {
+            @Override
+            public void windowLostFocus(WindowEvent e) {
+                setVisible(false);
+            }
+        });
 
         JPanel findBar = createFindBar();
 
@@ -90,7 +93,7 @@ public class FindMessagesWindow extends WebFrame<FindMessagesWindow> {
         resultList.setSelectionMode(ListSelectionModel.SINGLE_SELECTION);
         resultList.setCellRenderer(new MessageSummaryCellRenderer());
         resultList.addMouseListener((SimplifyClickMouseListener) e -> {
-            if (SwingUtils.isDoubleClick(e)) {
+            if (UIFactory.isDoubleClick(e)) {
                 openMessage(resultList.getSelectedValue());
             }
         });
@@ -135,8 +138,9 @@ public class FindMessagesWindow extends WebFrame<FindMessagesWindow> {
 
     @NotNull
     private JPanel createFindBar() {
-        WebTextField editPhrase = new WebTextField();
-        editPhrase.setLeadingComponent(new WebImage(IconThemeManager.getImage("find.png")));
+        JTextField editPhrase = new JTextField();
+        editPhrase.putClientProperty(FlatClientProperties.TEXT_FIELD_LEADING_COMPONENT, new JLabel(IconThemeManager.getImageIcon("find.png")));
+        editPhrase.putClientProperty(FlatClientProperties.TEXT_FIELD_SHOW_CLEAR_BUTTON, true);
         editPhrase.addKeyListener((SimplifyKeyPressListener) e -> {
             if (e.getKeyCode() == KeyEvent.VK_ESCAPE) {
                 setVisible(false);
@@ -145,12 +149,12 @@ public class FindMessagesWindow extends WebFrame<FindMessagesWindow> {
             }
         });
 
-        cbCaseSensitive = new WebToggleButton(StyleId.buttonIconHover, new FindCaseSensitiveAction(e -> {
+        cbCaseSensitive = UIFactory.createFlatIconButton(JToggleButton.class, new FindCaseSensitiveAction(e -> {
             findPhrase(editPhrase.getText(), cbCaseSensitive.isSelected());
             editPhrase.requestFocus();
         }));
 
-        return FormBuilder.createBuilder(new WebPanel())
+        return FormBuilder.createBuilder(new JPanel())
                 .noBorder()
                 .noInsets()
                 .add(editPhrase, 1, 1)

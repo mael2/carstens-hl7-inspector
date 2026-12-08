@@ -20,8 +20,6 @@
  */
 package de.elomagic.hl7inspector.tools.generator.generators.stringitems;
 
-import com.alee.managers.style.StyleId;
-
 import de.elomagic.hl7inspector.platform.ui.FormBuilder;
 import de.elomagic.hl7inspector.platform.ui.UIFactory;
 import de.elomagic.hl7inspector.platform.ui.bindings.FormBinderException;
@@ -35,6 +33,7 @@ import org.jetbrains.annotations.NotNull;
 
 import javax.swing.JCheckBox;
 import javax.swing.JFormattedTextField;
+import javax.swing.JScrollPane;
 import javax.swing.JTextArea;
 import javax.swing.JTextField;
 import java.util.Arrays;
@@ -54,7 +53,6 @@ public class StringItemsUI extends AbstractSequencerUI<StringItemsOptions> {
         btRandom = new JCheckBox(LocaleTool.get("random"));
 
         lstItems = new JTextArea();
-        lstItems.putClientProperty (StyleId.STYLE_PROPERTY, StyleId.textarea);
 
         FormBuilder.createBuilder(this)
                 .noBorder()
@@ -62,7 +60,7 @@ public class StringItemsUI extends AbstractSequencerUI<StringItemsOptions> {
                 .addRow("description", editDescription, 1, 1)
                 .addRow(btRandom, 2, 1)
                 .addRow("items", 2)
-                .addRow(lstItems, 2, 1, 1, 1)
+                .addRow(new JScrollPane(lstItems), 2, 1, 1, 1)
 
                 .build();
     }

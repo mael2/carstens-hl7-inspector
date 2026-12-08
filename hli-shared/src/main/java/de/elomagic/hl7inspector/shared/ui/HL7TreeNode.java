@@ -20,10 +20,10 @@
  */
 package de.elomagic.hl7inspector.shared.ui;
 
-import com.alee.api.annotations.Nullable;
-
 import de.elomagic.hl7inspector.shared.hl7.model.Hl7Object;
 import de.elomagic.hl7inspector.shared.hl7.model.HL7ObjectType;
+
+import org.jetbrains.annotations.Nullable;
 
 import javax.swing.tree.TreeNode;
 import java.util.ArrayList;

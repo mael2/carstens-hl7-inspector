@@ -20,9 +20,6 @@
  */
 package de.elomagic.hl7inspector.tools.generator.generators;
 
-import com.alee.laf.list.ListCellParameters;
-import com.alee.laf.list.WebListCellRenderer;
-
 import de.elomagic.hl7inspector.platform.utils.LocaleTool;
 import de.elomagic.hl7inspector.tools.generator.generators.date.DateOptions;
 import de.elomagic.hl7inspector.tools.generator.generators.fileline.FileLineOptions;
@@ -30,22 +27,26 @@ import de.elomagic.hl7inspector.tools.generator.generators.random.RandomOptions;
 import de.elomagic.hl7inspector.tools.generator.generators.stringitems.StringItemsOptions;
 
 import javax.swing.BorderFactory;
+import javax.swing.DefaultListCellRenderer;
 import javax.swing.JList;
 import java.awt.Component;
 import java.text.MessageFormat;
 
-public class GeneratorCellListRenderer extends WebListCellRenderer<AbstractGeneratorOptions, JList<AbstractGeneratorOptions>, ListCellParameters<AbstractGeneratorOptions, JList<AbstractGeneratorOptions>>> {
+public class GeneratorCellListRenderer extends DefaultListCellRenderer {
 
     private static final long serialVersionUID = 3772768483753533378L;
 
-    private static final String PATTERN = "<html><b>{0}</b><br>Id: {1}</<html>";
+    private static final String PATTERN = "<html><b>{0}</b><br>Id: {1}</html>";
 
     @Override
-    public Component getListCellRendererComponent(JList list, Object value, int index, boolean isSelected, boolean cellHasFocus) {
-        setBorder(BorderFactory.createEmptyBorder(6,6,6,6));
-        AbstractGeneratorOptions sequencer = (AbstractGeneratorOptions)value;
-
-        setText(MessageFormat.format(PATTERN, getGeneratorTypeName(sequencer), sequencer.getId()));
+    public Component getListCellRendererComponent(JList<?> list, Object value, int index, boolean isSelected, boolean cellHasFocus) {
+        super.getListCellRendererComponent(list, value, index, isSelected, cellHasFocus);
+        setBorder(BorderFactory.createEmptyBorder(6, 6, 6, 6));
+        if (value instanceof AbstractGeneratorOptions sequencer) {
+            setText(MessageFormat.format(PATTERN, getGeneratorTypeName(sequencer), sequencer.getId()));
+        } else {
+            setText("");
+        }
 
         return this;
     }

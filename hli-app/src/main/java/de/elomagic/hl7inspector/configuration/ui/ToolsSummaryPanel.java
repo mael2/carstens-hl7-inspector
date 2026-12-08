@@ -20,12 +20,11 @@
  */
 package de.elomagic.hl7inspector.configuration.ui;
 
-import com.alee.extended.link.WebLink;
-
 import de.elomagic.hl7inspector.platform.configuration.Configuration;
 import de.elomagic.hl7inspector.platform.events.EventMessengerProcessor;
 import de.elomagic.hl7inspector.platform.ui.FormBuilder;
 import de.elomagic.hl7inspector.platform.ui.components.AbstractBannerPanel;
+import de.elomagic.hl7inspector.platform.ui.components.LinkLabel;
 import de.elomagic.hl7inspector.platform.utils.LocaleTool;
 import de.elomagic.hl7inspector.shared.desktop.SettingsUIDescriptor;
 
@@ -36,7 +35,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Scope;
 import org.springframework.stereotype.Component;
 
-import javax.annotation.PostConstruct;
+import jakarta.annotation.PostConstruct;
 import javax.swing.Icon;
 import javax.swing.JPanel;
 import java.awt.BorderLayout;
@@ -76,12 +75,10 @@ public class ToolsSummaryPanel extends AbstractBannerPanel<Configuration> {
         add(grid, BorderLayout.CENTER);
     }
 
-    private WebLink createLink(Class<? extends AbstractBannerPanel<Configuration>> clazz) {
+    private LinkLabel createLink(Class<? extends AbstractBannerPanel<Configuration>> clazz) {
         AbstractBannerPanel<Configuration> p = beanFactory.getBean(clazz);
 
-        WebLink link =  new WebLink(p.getTitle());
-        link.addActionListener(e -> eventMessengerProcessor.publishEvent(new SelectSettingEvent(this, clazz)));
-        return link;
+        return new LinkLabel(p.getTitle(), e -> eventMessengerProcessor.publishEvent(new SelectSettingEvent(this, clazz)));
     }
 
     @Override

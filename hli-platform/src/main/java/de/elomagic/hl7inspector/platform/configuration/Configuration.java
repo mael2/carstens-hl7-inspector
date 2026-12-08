@@ -195,7 +195,7 @@ public final class Configuration implements Serializable {
             } else if (clazz == Charset.class) {
                 return (T) Charset.forName(value);
             } else if (clazz == URL.class) {
-                return (T) new URL(value);
+                return (T) URI.create(value).toURL();
             } else if (clazz == URI.class) {
                 return (T) new URI(value);
             } else if (key.getClassType() == null) {

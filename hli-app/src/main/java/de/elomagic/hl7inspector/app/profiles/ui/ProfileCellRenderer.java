@@ -25,10 +25,8 @@ import java.text.MessageFormat;
 import java.util.ArrayList;
 import java.util.List;
 
+import javax.swing.DefaultListCellRenderer;
 import javax.swing.JList;
-
-import com.alee.laf.list.ListCellParameters;
-import com.alee.laf.list.WebListCellRenderer;
 
 import de.elomagic.hl7inspector.shared.profiles.ProfileFile;
 import de.elomagic.hl7inspector.platform.configuration.Configuration;
@@ -37,15 +35,20 @@ import de.elomagic.hl7inspector.platform.utils.LocaleTool;
 
 import org.apache.commons.lang3.StringUtils;
 
-public class ProfileCellRenderer extends WebListCellRenderer<ProfileFile, JList<ProfileFile>, ListCellParameters<ProfileFile, JList<ProfileFile>>> {
+public class ProfileCellRenderer extends DefaultListCellRenderer {
 
     private static final long serialVersionUID = 3772768483753533378L;
 
     private final transient Configuration configuration = Configuration.getInstance();
 
     @Override
-    public Component getListCellRendererComponent(JList list, Object value, int index, boolean isSelected, boolean cellHasFocus) {
-        ProfileFile file = (ProfileFile)value;
+    public Component getListCellRendererComponent(JList<?> list, Object value, int index, boolean isSelected, boolean cellHasFocus) {
+        super.getListCellRendererComponent(list, value, index, isSelected, cellHasFocus);
+
+        if (!(value instanceof ProfileFile file)) {
+            setText("");
+            return this;
+        }
 
         setToolTipText(LocaleTool.get("file_1arg", file));
         if(!file.exists()) {
@@ -73,25 +76,26 @@ public class ProfileCellRenderer extends WebListCellRenderer<ProfileFile, JList<
             lines.add(file.getAbsolutePath());
         }
 
-        String pattern;
+        if (lines.isEmpty()) {
+            setText("");
+        } else {
+            String pattern;
 
-        switch (lines.size()) {
-            case 1:
-                pattern = "<html><b>{0}</b></<html>";
-                break;
-            case 2:
-                pattern = "<html><b>{0}</b><br><small>{1}</small></<html>";
-                break;
-            default:
-                pattern = "<html><b>{0}</b><br><small>{1}</small><br><small>{2}</small></<html>";
-                break;
+            switch (lines.size()) {
+                case 1:
+                    pattern = "<html><b>{0}</b></html>";
+                    break;
+                case 2:
+                    pattern = "<html><b>{0}</b><br><small>{1}</small></html>";
+                    break;
+                default:
+                    pattern = "<html><b>{0}</b><br><small>{1}</small><br><small>{2}</small></html>";
+                    break;
+            }
+
+            Object[] items = lines.toArray(new Object[0]);
+            setText(MessageFormat.format(pattern, items));
         }
-
-        String[] items = lines.toArray(new String[0]);
-
-        String text = MessageFormat.format(pattern, (Object) items);
-
-        setText(text);
 
         return this;
     }

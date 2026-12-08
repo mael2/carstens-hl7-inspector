@@ -32,7 +32,7 @@ import org.jetbrains.annotations.Nullable;
 import org.springframework.context.annotation.Scope;
 import org.springframework.stereotype.Component;
 
-import javax.annotation.PostConstruct;
+import jakarta.annotation.PostConstruct;
 import java.io.InputStream;
 import java.nio.charset.Charset;
 import java.util.ArrayList;
@@ -103,7 +103,9 @@ public class MessageImportThread extends ControllableThread<MessageImportEvent, 
 
                 if (previousMessage != null && message != null) {
                     previousMessage.getMeta().setFile(null);
-                    previousMessage.getMeta().setEncoding(null);
+                    // Keep encoding: MessageListPanel persists in-memory messages via Files.writeString
+                    // which NPEs when charset is null.
+                    previousMessage.getMeta().setEncoding(options.getEncoding());
                     previousMessage.getMeta().setInMemory(true);
                     previousMessage.getMeta().setSourceType(MessageMETA.SourceType.IN_MEMORY);
 
@@ -113,7 +115,7 @@ public class MessageImportThread extends ControllableThread<MessageImportEvent, 
                 if(message != null) {
                     message.getMeta().setSourceFile(options.getSourceFile());
                     message.getMeta().setFile(count > 1 ? null : options.getSourceFile());
-                    message.getMeta().setEncoding(count > 1 ? null : options.getEncoding());
+                    message.getMeta().setEncoding(options.getEncoding());
                     message.getMeta().setInMemory(count > 1 || options.getSourceFile() == null);
                     message.getMeta().setSourceType(count > 1 ? MessageMETA.SourceType.IN_MEMORY : MessageMETA.SourceType.FILE);
 

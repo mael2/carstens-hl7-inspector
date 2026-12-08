@@ -73,6 +73,10 @@ public class IconThemeManager {
         INSTANCE.currentTheme = theme;
     }
 
+    public static boolean isDarkTheme() {
+        return INSTANCE.currentTheme.isDark();
+    }
+
     @NotNull
     public static AbstractIconTheme getThemeById(@Nullable @NonNls String id) {
         return INSTANCE.getThemeByIdImpl(id);

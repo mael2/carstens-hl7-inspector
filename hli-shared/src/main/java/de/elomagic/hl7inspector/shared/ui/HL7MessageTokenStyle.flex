@@ -133,6 +133,14 @@ import org.fife.ui.rsyntaxtextarea.*;
 
 
 	/**
+	 * Returns the current lexical state.
+	 */
+	public final int yystate() {
+		return zzLexicalState;
+	}
+
+
+	/**
 	 * Refills the input buffer.
 	 *
 	 * @return      <code>true</code> if EOF was reached, otherwise

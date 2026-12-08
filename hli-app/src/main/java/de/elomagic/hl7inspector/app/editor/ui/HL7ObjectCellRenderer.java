@@ -20,9 +20,6 @@
  */
 package de.elomagic.hl7inspector.app.editor.ui;
 
-import com.alee.laf.tree.TreeNodeParameters;
-import com.alee.laf.tree.WebTreeCellRenderer;
-
 import de.elomagic.hl7inspector.app.profiles.MessageDescriptor;
 import de.elomagic.hl7inspector.platform.ui.themes.IconThemeManager;
 import de.elomagic.hl7inspector.platform.utils.Html;
@@ -36,7 +33,6 @@ import de.elomagic.hl7inspector.shared.profiles.model.DataElement;
 import de.elomagic.hl7inspector.shared.profiles.model.DataTypeItem;
 import de.elomagic.hl7inspector.shared.profiles.model.Profile;
 import de.elomagic.hl7inspector.shared.profiles.model.SegmentItem;
-import de.elomagic.hl7inspector.shared.ui.HL7TreeNode;
 import de.elomagic.hl7inspector.shared.ui.facades.SetProfileFacade;
 
 import org.apache.commons.lang3.StringUtils;
@@ -45,10 +41,11 @@ import org.jetbrains.annotations.Nullable;
 
 import javax.swing.Icon;
 import javax.swing.JTree;
+import javax.swing.tree.DefaultTreeCellRenderer;
 import java.awt.Color;
 import java.awt.Component;
 
-public class HL7ObjectCellRenderer extends WebTreeCellRenderer<HL7TreeNode<?>, JTree, TreeNodeParameters<HL7TreeNode<?>, JTree>> implements SetProfileFacade {
+public class HL7ObjectCellRenderer extends DefaultTreeCellRenderer implements SetProfileFacade {
 
     private final transient SharedConfiguration configuration = SharedConfiguration.getInstance();
 
@@ -75,9 +72,9 @@ public class HL7ObjectCellRenderer extends WebTreeCellRenderer<HL7TreeNode<?>, J
             int row,
             boolean hasFocus) {
 
-        Hl7Object<?> obj = (Hl7Object<?>)value;
+        super.getTreeCellRendererComponent(tree, value, isSelected, expanded, leaf, row, hasFocus);
 
-        if (value == null || obj.toPath() == null) {
+        if (!(value instanceof Hl7Object<?> obj) || obj.toPath() == null) {
             return this;
         }
 

@@ -20,12 +20,7 @@
  */
 package de.elomagic.hl7inspector.platform.ui.find.ui;
 
-import com.alee.extended.image.WebImage;
-import com.alee.laf.button.WebButton;
-import com.alee.laf.button.WebToggleButton;
-import com.alee.laf.panel.WebPanel;
-import com.alee.laf.text.WebTextField;
-import com.alee.managers.style.StyleId;
+import com.formdev.flatlaf.FlatClientProperties;
 
 import de.elomagic.hl7inspector.platform.ui.find.DocumentFindMethods;
 import de.elomagic.hl7inspector.platform.ui.find.ui.actions.CloseFindAction;
@@ -42,6 +37,9 @@ import org.jetbrains.annotations.NotNull;
 
 import javax.swing.BorderFactory;
 import javax.swing.JButton;
+import javax.swing.JLabel;
+import javax.swing.JPanel;
+import javax.swing.JTextField;
 import javax.swing.JToggleButton;
 import java.awt.Dimension;
 import java.awt.event.KeyEvent;
@@ -49,11 +47,11 @@ import java.awt.event.KeyEvent;
 /**
  * UI component at the bottom of the main frame.
  */
-public class FindBar extends WebPanel {
+public class FindBar extends JPanel {
 
-    private final WebTextField editPhrase = new WebTextField(30);
-    private final JButton btNext = new WebButton(StyleId.buttonIconHover, new FindNextAction(e -> findNext()));
-    private final JToggleButton btHighlight = new WebToggleButton(StyleId.buttonIconHover, new FindHighlightAction(e -> refreshHighlightPhrases()));
+    private final JTextField editPhrase = new JTextField(30);
+    private final JButton btNext = UIFactory.createFlatIconButton(JButton.class, new FindNextAction(e -> findNext()));
+    private final JToggleButton btHighlight = UIFactory.createFlatIconButton(JToggleButton.class, new FindHighlightAction(e -> refreshHighlightPhrases()));
     private JToggleButton cbCaseSensitive;
 
     private transient DocumentFindMethods documentFindMethods;
@@ -67,7 +65,8 @@ public class FindBar extends WebPanel {
 
         JButton btClose = UIFactory.createFlatIconButton(JButton.class, new CloseFindAction(e -> setVisible(false)));
 
-        editPhrase.setLeadingComponent(new WebImage(IconThemeManager.getImage("find.png")));
+        editPhrase.putClientProperty(FlatClientProperties.TEXT_FIELD_LEADING_COMPONENT, new JLabel(IconThemeManager.getImageIcon("find.png")));
+        editPhrase.putClientProperty(FlatClientProperties.TEXT_FIELD_SHOW_CLEAR_BUTTON, true);
         editPhrase.getDocument().addDocumentListener((SimplifyDocumentListener) e -> refreshHighlightPhrases());
         editPhrase.addKeyListener((SimplifyKeyPressListener) e -> {
             if (e.getKeyCode() == KeyEvent.VK_ESCAPE) {
@@ -77,7 +76,7 @@ public class FindBar extends WebPanel {
             }
         });
 
-        cbCaseSensitive = new WebToggleButton(StyleId.buttonIconHover, new FindCaseSensitiveAction(e -> {
+        cbCaseSensitive = UIFactory.createFlatIconButton(JToggleButton.class, new FindCaseSensitiveAction(e -> {
             refreshHighlightPhrases();
             editPhrase.requestFocus();
         }));

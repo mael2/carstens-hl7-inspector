@@ -20,8 +20,6 @@
  */
 package de.elomagic.hl7inspector.shared.ui;
 
-import com.alee.laf.combobox.WebComboBox;
-
 import de.elomagic.hl7inspector.platform.configuration.Configuration;
 import de.elomagic.hl7inspector.platform.ui.FormBuilder;
 import de.elomagic.hl7inspector.platform.ui.UIFactory;
@@ -35,7 +33,7 @@ import org.apache.commons.lang3.math.NumberUtils;
 import org.jetbrains.annotations.NotNull;
 import org.springframework.stereotype.Component;
 
-import javax.annotation.PostConstruct;
+import jakarta.annotation.PostConstruct;
 import javax.swing.AbstractAction;
 import javax.swing.Action;
 import javax.swing.ButtonGroup;
@@ -65,7 +63,7 @@ public class ImportOptionsDialog extends FormDialog<ImportOptions> {
     private final JCheckBox cbClearBuffer = new JCheckBox(LocaleTool.get("clear_workspace"));
     private final JCheckBox cbReadBottom = new JCheckBox(LocaleTool.get("read_from_bottom"));
     private final JCheckBox cbValidate = new JCheckBox(LocaleTool.get("validate_message"));
-    private final WebComboBox cbCharset = UIFactory.createCharsetComboBox();
+    private final JComboBox<Charset> cbCharset = UIFactory.createCharsetComboBox();
     private final JRadioButton rbModeAuto = new JRadioButton(new ParseModeAction(LocaleTool.get("auto_detect"), "AUTO"));
     private final JRadioButton rbModeParse = new JRadioButton(new ParseModeAction(LocaleTool.get("line_stream"), "PARSE"));
     private final JRadioButton rbModeStream = new JRadioButton(new ParseModeAction(LocaleTool.get("message_stream"), "FRAMED"));
@@ -120,7 +118,7 @@ public class ImportOptionsDialog extends FormDialog<ImportOptions> {
 
         getContentPane().add(panel, BorderLayout.CENTER);
 
-        setSize(800, getPreferredSize().height);
+        packToSize(800, 0);
         setLocationRelativeTo(getOwner());
         getButtonPane().requestFocus();
     }

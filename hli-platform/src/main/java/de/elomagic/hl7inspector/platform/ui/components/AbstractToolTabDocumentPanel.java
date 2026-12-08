@@ -20,17 +20,21 @@
  */
 package de.elomagic.hl7inspector.platform.ui.components;
 
-import com.alee.extended.panel.WebComponentPane;
-
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
 import javax.swing.ImageIcon;
+import javax.swing.JPanel;
+import java.awt.BorderLayout;
 
 /**
  * Usually used for tabs in the bottom desktop.
  */
-public abstract class AbstractToolTabDocumentPanel extends WebComponentPane {
+public abstract class AbstractToolTabDocumentPanel extends JPanel {
+
+    protected AbstractToolTabDocumentPanel() {
+        super(new BorderLayout());
+    }
 
     @NotNull
     public String getId() {

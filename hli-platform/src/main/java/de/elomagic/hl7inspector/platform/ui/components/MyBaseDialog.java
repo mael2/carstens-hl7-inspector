@@ -20,13 +20,8 @@
  */
 package de.elomagic.hl7inspector.platform.ui.components;
 
-import com.alee.laf.panel.WebPanel;
-import com.alee.laf.window.WebDialog;
-import com.alee.managers.style.StyleId;
-import com.alee.utils.SwingUtils;
-
 import de.elomagic.hl7inspector.platform.ApplicationProperties;
-import de.elomagic.hl7inspector.platform.ui.themes.SkinExtensionStyles;
+import de.elomagic.hl7inspector.platform.ui.UIFactory;
 import de.elomagic.hl7inspector.platform.utils.LocaleTool;
 
 import org.jetbrains.annotations.Nls;
@@ -37,11 +32,13 @@ import javax.swing.BorderFactory;
 import javax.swing.Icon;
 import javax.swing.JButton;
 import javax.swing.JComponent;
+import javax.swing.JDialog;
 import javax.swing.JLabel;
 import javax.swing.JPanel;
 import javax.swing.KeyStroke;
 import javax.swing.border.EmptyBorder;
 import java.awt.BorderLayout;
+import java.awt.Component;
 import java.awt.Container;
 import java.awt.Dimension;
 import java.awt.FlowLayout;
@@ -53,7 +50,7 @@ import java.awt.event.KeyEvent;
 import java.awt.event.WindowAdapter;
 import java.awt.event.WindowEvent;
 
-public class MyBaseDialog extends WebDialog<MyBaseDialog> {
+public class MyBaseDialog extends JDialog {
 
     public enum Mode {
         /**
@@ -78,13 +75,38 @@ public class MyBaseDialog extends WebDialog<MyBaseDialog> {
     private JPanel buttonPane;
 
     public MyBaseDialog() {
-        super(StyleId.frameDecorated, getFocusedWindow());
+        super(getFocusedWindow());
         buildUI();
     }
 
     public MyBaseDialog(String title, boolean modal) {
-        super(StyleId.frameDecorated, getFocusedWindow(), title, modal ? ModalityType.APPLICATION_MODAL : ModalityType.MODELESS);
+        super(getFocusedWindow(), title, modal ? ModalityType.APPLICATION_MODAL : ModalityType.MODELESS);
         buildUI();
+    }
+
+    /**
+     * Packs the dialog and then enlarges it to at least the given size.
+     * <p>
+     * Packing first creates the native peer, so the window insets (title bar and borders) are already part of the
+     * preferred size. Calling {@link #setSize(int, int)} with {@link #getPreferredSize()} on a not yet displayable
+     * window ignores the insets and cuts off the content.
+     *
+     * @param minWidth Minimum width of the window, or 0 to use the preferred width
+     * @param minHeight Minimum height of the window, or 0 to use the preferred height
+     */
+    protected final void packToSize(int minWidth, int minHeight) {
+        pack();
+
+        Dimension size = getSize();
+        setSize(Math.max(size.width, minWidth), Math.max(size.height, minHeight));
+    }
+
+    public void center() {
+        setLocationRelativeTo(getOwner());
+    }
+
+    public void center(@Nullable Component relativeTo) {
+        setLocationRelativeTo(relativeTo != null ? relativeTo : getFocusedWindow());
     }
 
     @Override
@@ -142,7 +164,7 @@ public class MyBaseDialog extends WebDialog<MyBaseDialog> {
                 break;
         }
 
-        SwingUtils.equalizeComponentsWidth(buttonPane.getComponents());
+        UIFactory.equalizeComponentsWidth(buttonPane.getComponents());
     }
 
     private JButton createButton(@NotNull ActionListener listener, @NotNull @Nls String key) {
@@ -212,10 +234,8 @@ public class MyBaseDialog extends WebDialog<MyBaseDialog> {
         iconLabel = new JLabel();
         iconLabel.setPreferredSize(new Dimension(50, 50));
 
-        WebPanel b = new WebPanel();
-        b.setLayout(new BorderLayout());
+        GradientPanel b = new GradientPanel(new BorderLayout());
         b.setBorder(BorderFactory.createEmptyBorder(3, 3, 3, 3));
-        b.setStyleId(SkinExtensionStyles.dialogBanner);
         b.add(BorderLayout.CENTER, nestedPane);
         b.add(BorderLayout.EAST, iconLabel);
 

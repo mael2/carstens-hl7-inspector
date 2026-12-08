@@ -20,8 +20,6 @@
  */
 package de.elomagic.hl7inspector.platform.utils.formatter;
 
-import com.alee.extended.overlay.WebOverlay;
-
 import org.jetbrains.annotations.NotNull;
 
 import java.text.ParseException;
@@ -32,8 +30,8 @@ public class RegExOverlayFormatter extends AbstractOverlayFormatter {
 
     private final Pattern pattern;
 
-    public RegExOverlayFormatter(@NotNull WebOverlay overlay, @NotNull String regex) {
-        super(overlay);
+    public RegExOverlayFormatter(@NotNull String regex) {
+        super();
 
         this.pattern = Pattern.compile(regex);
     }

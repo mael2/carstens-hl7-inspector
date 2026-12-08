@@ -20,9 +20,6 @@
  */
 package de.elomagic.hl7inspector.app.desktop;
 
-import com.alee.extended.tab.DocumentData;
-import com.alee.extended.tab.WebDocumentPane;
-
 import de.elomagic.hl7inspector.app.desktop.messagelist.events.MessageRemovedEvent;
 import de.elomagic.hl7inspector.app.editor.events.ActionViewCompressedEvent;
 import de.elomagic.hl7inspector.shared.events.MessageEditedEvent;
@@ -38,6 +35,8 @@ import de.elomagic.hl7inspector.platform.configuration.Configuration;
 import de.elomagic.hl7inspector.platform.events.DocumentOpenedEvent;
 import de.elomagic.hl7inspector.platform.events.EventMessengerProcessor;
 import de.elomagic.hl7inspector.platform.events.OpenDocumentEvent;
+import de.elomagic.hl7inspector.platform.ui.components.DocumentData;
+import de.elomagic.hl7inspector.platform.ui.components.DocumentTabPane;
 
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
@@ -45,7 +44,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.event.EventListener;
 import org.springframework.stereotype.Component;
 
-import javax.annotation.PostConstruct;
+import jakarta.annotation.PostConstruct;
 import java.awt.*;
 import java.util.function.Consumer;
 
@@ -53,7 +52,7 @@ import java.util.function.Consumer;
  * Tab container for documents of the center desktop.
  */
 @Component
-public class DocumentsPanel extends WebDocumentPane<DocumentData<?>> {
+public class DocumentsPanel extends DocumentTabPane<DocumentData<?>> {
 
     private final transient EventMessengerProcessor eventMessengerProcessor;
 

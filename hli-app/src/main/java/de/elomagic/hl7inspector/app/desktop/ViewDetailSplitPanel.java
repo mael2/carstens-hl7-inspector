@@ -21,23 +21,21 @@
 package de.elomagic.hl7inspector.app.desktop;
 
 import de.elomagic.hl7inspector.app.profiles.ui.DetailPanel;
+import de.elomagic.hl7inspector.platform.ui.components.DockablePane;
 import de.elomagic.hl7inspector.shared.desktop.ValueEditorDescriptor;
 
-import com.alee.extended.dock.SidebarButtonVisibility;
-import com.alee.extended.dock.WebDockablePane;
-import com.alee.managers.settings.Configuration;
 import org.springframework.beans.factory.ListableBeanFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
 
-import javax.annotation.PostConstruct;
+import jakarta.annotation.PostConstruct;
 import javax.swing.*;
 
 /**
  * Contains at least two expandable panels (Details & Presenter) of the right side of the editor area.
  */
 @Component
-public class ViewDetailSplitPanel extends WebDockablePane {
+public class ViewDetailSplitPanel extends DockablePane {
 
     private final DocumentsPanel documentsPanel;
     private final DetailPanel detailPanel;
@@ -54,7 +52,6 @@ public class ViewDetailSplitPanel extends WebDockablePane {
     @PostConstruct
     private void initUI() {
         setBorder(BorderFactory.createEmptyBorder());
-        setSidebarButtonVisibility(SidebarButtonVisibility.always);
 
         addFrame(detailPanel);
 
@@ -68,7 +65,7 @@ public class ViewDetailSplitPanel extends WebDockablePane {
 
         setContent(documentsPanel);
 
-        registerSettings(new Configuration<>("ViewDetailSplitPanel","state"));
+        registerSettings("ViewDetailSplitPanel");
     }
 
 }

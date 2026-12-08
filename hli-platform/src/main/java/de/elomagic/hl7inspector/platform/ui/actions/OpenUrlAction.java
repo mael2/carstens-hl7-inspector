@@ -20,13 +20,11 @@
  */
 package de.elomagic.hl7inspector.platform.ui.actions;
 
-import com.alee.managers.icon.Icons;
-
+import de.elomagic.hl7inspector.platform.ui.themes.IconThemeManager;
 import de.elomagic.hl7inspector.platform.utils.PlatformTool;
 
 import org.jetbrains.annotations.NotNull;
 
-import javax.swing.ImageIcon;
 import java.net.URL;
 
 public class OpenUrlAction extends GenericAction {
@@ -36,7 +34,7 @@ public class OpenUrlAction extends GenericAction {
         super(e -> PlatformTool.browse(url));
 
         setName(nameKey);
-        setSmallIcon((ImageIcon)Icons.globe.getIcon());
+        setSmallIcon(IconThemeManager.getImageIcon("open-external.png"));
     }
 
     public OpenUrlAction(@NotNull URL url, @NotNull String nameKey) {

@@ -20,14 +20,12 @@
  */
 package de.elomagic.hl7inspector.tools.generator.generators.date;
 
-import com.alee.extended.link.UrlLinkAction;
-import com.alee.extended.link.WebLink;
-import com.alee.managers.icon.Icons;
-
 import de.elomagic.hl7inspector.platform.ui.FormBuilder;
-import de.elomagic.hl7inspector.platform.ui.listener.SimplifyChangeListener;
 import de.elomagic.hl7inspector.platform.ui.UIFactory;
 import de.elomagic.hl7inspector.platform.ui.bindings.FormBinderException;
+import de.elomagic.hl7inspector.platform.ui.components.LinkLabel;
+import de.elomagic.hl7inspector.platform.ui.listener.SimplifyChangeListener;
+import de.elomagic.hl7inspector.platform.ui.themes.IconThemeManager;
 import de.elomagic.hl7inspector.tools.generator.generators.AbstractSequencerUI;
 import de.elomagic.hl7inspector.platform.utils.LocaleTool;
 
@@ -88,7 +86,7 @@ public class DateUI extends AbstractSequencerUI<DateOptions> {
                 .addRow("end", UIFactory.wrapFormattedTextField(editHigh, formatter), 1, 0)
                 .addRow("date_pattern", editFormat, 1, 1)
                 .addRowSpacer(10)
-                .addRow(new WebLink(Icons.globe, "Open date format description externally", new UrlLinkAction("https://docs.oracle.com/en/java/javase/11/docs/api/java.base/java/text/SimpleDateFormat.html")), 2, 0)
+                .addRow(LinkLabel.forUrl(IconThemeManager.getImageIcon("open-external.png"), "Open date format description externally", "https://docs.oracle.com/en/java/javase/11/docs/api/java.base/java/text/SimpleDateFormat.html"), 2, 0)
                 .addRowSpacer(10)
                 .addRow("example", lbExample, 1, 0)
                 .addRowSpacer();

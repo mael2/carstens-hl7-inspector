@@ -31,6 +31,7 @@ import org.springframework.context.annotation.AnnotationConfigApplicationContext
 public class SamplePlugin extends SpringPlugin {
 
     private static final Logger LOGGER = LogManager.getLogger(SamplePlugin.class);
+    private final PluginWrapper pluginWrapper;
 
     /**
      * Constructor to be used by plugin manager for plugin instantiation.
@@ -41,11 +42,12 @@ public class SamplePlugin extends SpringPlugin {
      */
     public SamplePlugin(@NotNull PluginWrapper wrapper) {
         super(wrapper);
+        this.pluginWrapper = wrapper;
     }
 
     @Override
     public void start() {
-        LOGGER.debug("Staring plugin {}. Runtime mode={} ", SamplePlugin.class.getSimpleName(), getWrapper().getRuntimeMode());
+        LOGGER.debug("Staring plugin {}. Runtime mode={} ", SamplePlugin.class.getSimpleName(), pluginWrapper.getRuntimeMode());
     }
 
     @Override
@@ -58,7 +60,7 @@ public class SamplePlugin extends SpringPlugin {
     protected ApplicationContext createApplicationContext() {
         LOGGER.debug("Creating plugin application context");
         AnnotationConfigApplicationContext applicationContext = new AnnotationConfigApplicationContext();
-        applicationContext.setClassLoader(getWrapper().getPluginClassLoader());
+        applicationContext.setClassLoader(pluginWrapper.getPluginClassLoader());
         applicationContext.register(SpringConfiguration.class);
         applicationContext.refresh();
 

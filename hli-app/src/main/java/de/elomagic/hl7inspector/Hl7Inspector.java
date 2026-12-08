@@ -20,10 +20,6 @@
  */
 package de.elomagic.hl7inspector;
 
-import com.alee.laf.WebLookAndFeel;
-import com.alee.managers.settings.SettingsManager;
-import com.alee.managers.style.StyleManager;
-
 import de.elomagic.hl7inspector.app.HL7InspectorSpringConfiguration;
 import de.elomagic.hl7inspector.app.desktop.Desktop;
 import de.elomagic.hl7inspector.platform.ApplicationProperties;
@@ -31,8 +27,6 @@ import de.elomagic.hl7inspector.platform.events.ApplicationStartedEvent;
 import de.elomagic.hl7inspector.platform.ui.SimpleDialog;
 import de.elomagic.hl7inspector.platform.ui.SplashscreenFrame;
 import de.elomagic.hl7inspector.platform.ui.themes.IconThemeManager;
-import de.elomagic.hl7inspector.platform.ui.themes.SkinDarkExtension;
-import de.elomagic.hl7inspector.platform.ui.themes.SkinLightExtension;
 import de.elomagic.hl7inspector.platform.updatecheck.UpdateCheckerService;
 import de.elomagic.hl7inspector.platform.utils.InstanceManagerThread;
 import de.elomagic.hl7inspector.platform.utils.LocaleTool;
@@ -51,6 +45,8 @@ import org.springframework.boot.builder.SpringApplicationBuilder;
 import org.springframework.core.env.Environment;
 import org.springframework.core.env.Profiles;
 
+import javax.swing.LookAndFeel;
+import javax.swing.UIManager;
 import java.awt.EventQueue;
 import java.security.Security;
 import java.util.List;
@@ -62,7 +58,7 @@ import java.util.concurrent.atomic.AtomicInteger;
  */
 public class Hl7Inspector {
 
-    public static final String APPLICATION_NAME = "HL7 Inspector";
+    public static final String APPLICATION_NAME = "Carsten's HL7 Inspector";
     private static final Logger LOGGER = LogManager.getLogger(Hl7Inspector.class);
     private static final SharedConfiguration CONFIGURATION = SharedConfiguration.getInstance();
 
@@ -74,9 +70,8 @@ public class Hl7Inspector {
 
     private void initLF() {
         try {
-            // Install WebLaF as application LaF
-            WebLookAndFeel.install(CONFIGURATION.getIconTheme().getSkin());
-            StyleManager.addExtensions(new SkinDarkExtension(), new SkinLightExtension());
+            LookAndFeel laf = CONFIGURATION.getIconTheme().getLookAndFeelClass().getDeclaredConstructor().newInstance();
+            UIManager.setLookAndFeel(laf);
 
             if (PlatformTool.isMacOS()) {
                 System.setProperty("apple.laf.useScreenMenuBar", "true");
@@ -91,12 +86,14 @@ public class Hl7Inspector {
      * @param args the command line arguments
      */
     public static void main(String[] args) {
+        // Safety net when the UI exit path is skipped (kill/crash after JVM start).
+        Runtime.getRuntime().addShutdownHook(new Thread(PlatformTool::clearInMemoryFolderQuietly, "inmemory-cleanup"));
         new Hl7Inspector().start(args);
     }
 
     private void start(String[] args) {
 
-        LOGGER.info("Starting HL7 Inspector {}. Starting arguments={}", ApplicationProperties.getVersion(), args);
+        LOGGER.info("Starting {} {}. Starting arguments={}", APPLICATION_NAME, ApplicationProperties.getVersion(), args);
 
         //UIFactory.setDefaultUIFont();
         SimpleCrypt.init();
@@ -109,16 +106,12 @@ public class Hl7Inspector {
 
         Security.addProvider(new BouncyCastleProvider());
 
-        SettingsManager.setDefaultSettingsDirName(PlatformTool.USER_HOME_FOLDER);
-        SettingsManager.setSaveOnChangeDelay(1000);
-
         if(CONFIGURATION.isOneInstance() && InstanceManagerThread.lookupInstance(args)) {
             System.exit(0);
         }
 
-        initLF();
-
         IconThemeManager.setTheme(CONFIGURATION.getIconTheme());
+        initLF();
 
         var ctx = new SpringApplicationBuilder(
                 HL7InspectorSpringConfiguration.class)
@@ -144,20 +137,18 @@ public class Hl7Inspector {
                 splashscreenFrame.setVisible(false);
 
                 LOGGER.debug("Plugin folders: {}", pluginManager.getPluginsRoots());
+                // TEMPORARY: Plugin-Update-Check deaktiviert.
+                // Ursache: new UpdateManager(pluginManager) laesst repositories=null;
+                // addRepository() NPEt dann auf repositories.iterator() (pf4j-update 2.3.0).
+                // Wieder aktivieren nach Fix (z.B. new UpdateManager(pm, new ArrayList<>())).
                 if (!developerProfileActive) {
-                    keepSystemUpToDate(pluginManager);
+                    // keepSystemUpToDate(pluginManager);
+                    LOGGER.warn("TEMPORARY: keepSystemUpToDate skipped (UpdateManager.addRepository NPE workaround)");
                 }
 
                 if (updateCheckerService.nextCheckReached()
                         && (CONFIGURATION.isAutoUpdateAsk() || (SimpleDialog.confirmYesNo(LocaleTool.get("check_for_updates_in_channel_1arg", ApplicationProperties.getChannel())) == 0))) {
                     updateCheckerService.checkAsync();
-                } else if (!ApplicationProperties.isMasterRelease()) {
-                    SimpleDialog.info(
-                            LocaleTool.get("your_running_on_snapshot"),
-                            LocaleTool.get(
-                                    "please_report_bug",
-                                    LocaleTool.get("help"),
-                                    LocaleTool.get("open_bug_report_page")));
                 }
 
                 ctx.publishEvent(new ApplicationStartedEvent(this, args));

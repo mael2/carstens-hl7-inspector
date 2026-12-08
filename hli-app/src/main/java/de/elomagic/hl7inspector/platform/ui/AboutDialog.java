@@ -20,13 +20,11 @@
  */
 package de.elomagic.hl7inspector.platform.ui;
 
-import com.alee.extended.link.AbstractLinkAction;
-import com.alee.extended.link.WebLink;
-
+import de.elomagic.hl7inspector.platform.ui.components.LinkLabel;
 import de.elomagic.hl7inspector.platform.ui.components.MyBaseDialog;
 import de.elomagic.hl7inspector.platform.utils.LocaleTool;
 
-import org.apache.commons.lang3.StringUtils;
+import org.apache.commons.lang3.Strings;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 import org.jetbrains.annotations.Nls;
@@ -37,7 +35,7 @@ import org.w3c.dom.Document;
 import org.w3c.dom.Element;
 import org.w3c.dom.NodeList;
 
-import javax.annotation.PostConstruct;
+import jakarta.annotation.PostConstruct;
 import javax.swing.JLabel;
 import javax.swing.JPanel;
 import javax.swing.JScrollPane;
@@ -49,7 +47,6 @@ import javax.xml.parsers.DocumentBuilderFactory;
 import java.awt.BorderLayout;
 import java.awt.Desktop;
 import java.awt.Font;
-import java.awt.event.ActionEvent;
 import java.net.URI;
 import java.text.MessageFormat;
 import java.util.Set;
@@ -82,7 +79,7 @@ public class AboutDialog extends MyBaseDialog {
         tabbedPane.add(LocaleTool.get("about"), new SplashscreenPanel());
         tabbedPane.add(LocaleTool.get("licences"), createLicensesPanel());
 
-        setSize(750, 600);
+        packToSize(750, 600);
 
         center(getOwner());
     }
@@ -125,7 +122,7 @@ public class AboutDialog extends MyBaseDialog {
     }
 
     private Set<ArtifactLicense> loadLicenses() {
-        Set<ArtifactLicense> result = new TreeSet<>((o1, o2) -> StringUtils.compare(o1.name, o2.name));
+        Set<ArtifactLicense> result = new TreeSet<>((o1, o2) -> Strings.CS.compare(o1.name, o2.name));
 
         try {
             //an instance of factory that gives a document builder
@@ -181,21 +178,18 @@ public class AboutDialog extends MyBaseDialog {
     }
 
     @NotNull
-    private WebLink createUriLabel(@NonNls @NotNull String text, @NotNull String uri) {
-        return new WebLink(text, new AbstractLinkAction() {
-            @Override
-            public void linkExecuted(ActionEvent event) {
-                try {
-                    URI u = new URI(uri);
-                    if (uri.indexOf('@') == -1) {
-                        java.awt.Desktop.getDesktop().browse(u);
-                    } else {
-                        Desktop.getDesktop().mail(u);
-                    }
-                } catch (Exception ex) {
-                    LOGGER.warn(ex.getMessage(), ex);
-                    SimpleDialog.error(ex);
+    private LinkLabel createUriLabel(@NonNls @NotNull String text, @NotNull String uri) {
+        return new LinkLabel(text, event -> {
+            try {
+                URI u = new URI(uri);
+                if (uri.indexOf('@') == -1) {
+                    java.awt.Desktop.getDesktop().browse(u);
+                } else {
+                    Desktop.getDesktop().mail(u);
                 }
+            } catch (Exception ex) {
+                LOGGER.warn(ex.getMessage(), ex);
+                SimpleDialog.error(ex);
             }
         });
     }

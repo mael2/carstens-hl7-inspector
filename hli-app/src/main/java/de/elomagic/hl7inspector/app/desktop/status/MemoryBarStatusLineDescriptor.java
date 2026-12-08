@@ -20,8 +20,7 @@
  */
 package de.elomagic.hl7inspector.app.desktop.status;
 
-import com.alee.extended.memorybar.WebMemoryBar;
-import com.alee.managers.style.StyleId;
+import com.formdev.flatlaf.FlatClientProperties;
 
 import de.elomagic.hl7inspector.shared.desktop.StatusLineToolDescriptor;
 
@@ -29,6 +28,11 @@ import org.jetbrains.annotations.NotNull;
 import org.springframework.stereotype.Component;
 
 import javax.swing.JComponent;
+import javax.swing.JProgressBar;
+import javax.swing.Timer;
+import java.awt.Dimension;
+import java.awt.event.MouseAdapter;
+import java.awt.event.MouseEvent;
 
 @Component
 public class MemoryBarStatusLineDescriptor implements StatusLineToolDescriptor {
@@ -40,7 +44,57 @@ public class MemoryBarStatusLineDescriptor implements StatusLineToolDescriptor {
 
     @Override
     public @NotNull JComponent getComponent() {
-        return new WebMemoryBar(StyleId.memorybarUndecorated);
+        return new MemoryBar();
+    }
+
+    private static class MemoryBar extends JProgressBar {
+
+        private final Timer timer;
+
+        MemoryBar() {
+            setStringPainted(true);
+            setFocusable(false);
+            setBorderPainted(false);
+            setPreferredSize(new Dimension(130, 18));
+            putClientProperty(FlatClientProperties.STYLE, "arc: 4");
+            updateMemory();
+
+            addMouseListener(new MouseAdapter() {
+                @Override
+                public void mouseClicked(MouseEvent e) {
+                    System.gc();
+                    updateMemory();
+                }
+            });
+
+            timer = new Timer(1000, e -> updateMemory());
+        }
+
+        @Override
+        public void addNotify() {
+            super.addNotify();
+            timer.start();
+        }
+
+        @Override
+        public void removeNotify() {
+            timer.stop();
+            super.removeNotify();
+        }
+
+        private void updateMemory() {
+            Runtime rt = Runtime.getRuntime();
+            long total = rt.totalMemory();
+            long used = total - rt.freeMemory();
+            long max = rt.maxMemory();
+            int usedMb = (int) (used / (1024 * 1024));
+            int totalMb = (int) (total / (1024 * 1024));
+            int maxMb = (int) (max / (1024 * 1024));
+            setMaximum(Math.max(1, totalMb));
+            setValue(usedMb);
+            setString(usedMb + "M of " + totalMb + "M");
+            setToolTipText("Heap: " + usedMb + " MB / " + totalMb + " MB (max " + maxMb + " MB)");
+        }
     }
 
 }

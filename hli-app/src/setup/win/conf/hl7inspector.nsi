@@ -1,4 +1,4 @@
-# HL7 Inspector Setup Script
+# Carsten's HL7 Inspector Setup Script
 # (c)2010-present Carsten Rambow, Karlsruhe, Germany
 # Requires NSIS V3.05 or higher
 
@@ -10,22 +10,25 @@
 #!define APP_VERSION "1.0.0.9" < Must be set external
 !define PROJECT_FOLDER "..\..\..\.."
 
-!define APP_NAME "HL7 Inspector"
+# Display name may contain an apostrophe; filesystem/registry names must not
+# (NSIS breaks on nested quotes such as '"...\Carsten's..."').
+!define APP_NAME "Carsten's HL7 Inspector"
+!define APP_FS_NAME "Carstens HL7 Inspector"
 !define APP_MANUFACTOR "elomagic"
-!define APP_REGKEY "SOFTWARE\${APP_NAME}"
-!define APP_REGKEY_UNINSTALL "SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall\${APP_NAME}"
-!define APP_UNINSTALL "Uninstall ${APP_NAME} (64-bit).exe"
-!define APP_START_MENU "$SMPROGRAMS\${APP_NAME}"
+!define APP_REGKEY "SOFTWARE\${APP_FS_NAME}"
+!define APP_REGKEY_UNINSTALL "SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall\${APP_FS_NAME}"
+!define APP_UNINSTALL "Uninstall ${APP_FS_NAME} (64-bit).exe"
+!define APP_START_MENU "$SMPROGRAMS\${APP_FS_NAME}"
 
 !include x64.nsh
 !include "MUI2.nsh"
 
 # Name and file
 Name "${APP_NAME} ${APP_VERSION}"
-OutFile "${PROJECT_FOLDER}\target\${APP_NAME} ${APP_VERSION}-x64 Setup.exe"
+OutFile "${PROJECT_FOLDER}\target\${APP_FS_NAME} ${APP_VERSION}-x64 Setup.exe"
 
 # Default installation folder
-InstallDir "$PROGRAMFILES64\${APP_NAME}"
+InstallDir "$PROGRAMFILES64\${APP_FS_NAME}"
 
 # Doesn't work with 64bit app. Use ".init" instead # Get installation folder from registry if available
 #InstallDirRegKey HKLM64 "${APP_REGKEY}" ""
@@ -72,6 +75,7 @@ RequestExecutionLevel admin
 
         # Remove desktop shortcuts
         Delete "$DESKTOP\HL7 Inspector.lnk"
+        Delete "$DESKTOP\${APP_FS_NAME}.lnk"
 
         # Remove Unistaller
         Delete "$0\Uninstall HL7 Inspector (32-bit).exe"
@@ -90,7 +94,7 @@ RequestExecutionLevel admin
     RMDir "${APP_START_MENU}"
 
     # Remove desktop shortcuts
-    Delete "$DESKTOP\${APP_NAME}.lnk"
+    Delete "$DESKTOP\${APP_FS_NAME}.lnk"
 
     # Remove directories used
     Delete "$INSTDIR\${APP_UNINSTALL}"
@@ -138,13 +142,13 @@ Section "${APP_NAME} ${APP_VERSION}" SecDummy
     CreateDirectory "$APPDATA\hl7inspector\logs"
 
     # Create shortcuts
-    CreateDirectory "$SMPROGRAMS\${APP_NAME}"
+    CreateDirectory "$SMPROGRAMS\${APP_FS_NAME}"
 
     CreateShortCut "${APP_START_MENU}\Uninstall ${APP_NAME} (64-bit).lnk" "$INSTDIR\${APP_UNINSTALL}" "" "$INSTDIR\${APP_UNINSTALL}" 0
     CreateShortCut "${APP_START_MENU}\${APP_NAME} (64-bit).lnk" "$INSTDIR\hl7inspector.exe" "" "$INSTDIR\application.ico" 0
     CreateShortCut "${APP_START_MENU}\Samples.lnk" "$INSTDIR\samples" "" "$INSTDIR\samples"
 
-    CreateShortCut "$DESKTOP\${APP_NAME}.lnk" "$INSTDIR\hl7inspector.exe" "" "$INSTDIR\application.ico" 0
+    CreateShortCut "$DESKTOP\${APP_FS_NAME}.lnk" "$INSTDIR\hl7inspector.exe" "" "$INSTDIR\application.ico" 0
 
     # Create uninstaller
     WriteUninstaller "$INSTDIR\${APP_UNINSTALL}"
@@ -169,8 +173,8 @@ Section "$(NAME_SectionSample)" SectionSamples
                  "SOFTWARE\Microsoft\Windows\CurrentVersion\Explorer\Shell Folders" \
                  Personal
 
-    CreateDirectory "$0\HL7 Inspector"
-    CopyFiles $INSTDIR\samples\*.* "$0\HL7 Inspector"
+    CreateDirectory "$0\${APP_FS_NAME}"
+    CopyFiles $INSTDIR\samples\*.* "$0\${APP_FS_NAME}"
     RMDir /r "$INSTDIR\samples\*.*"
 SectionEnd
 
@@ -200,10 +204,9 @@ SectionEnd
 
 Function .onInit
     # Variable "APP_REGKEY" doesn't work here because it isn't initialize yet
-    ReadRegStr $INSTDIR HKLM64 "SOFTWARE\${APP_NAME}" ""
+    ReadRegStr $INSTDIR HKLM64 "SOFTWARE\${APP_FS_NAME}" ""
 
     ${If} $INSTDIR == ""
-         StrCpy $INSTDIR "$PROGRAMFILES64\${APP_NAME}"
+         StrCpy $INSTDIR "$PROGRAMFILES64\${APP_FS_NAME}"
     ${EndIf}
 FunctionEnd
-

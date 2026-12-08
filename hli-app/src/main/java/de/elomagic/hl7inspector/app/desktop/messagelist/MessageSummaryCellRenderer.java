@@ -20,26 +20,24 @@
  */
 package de.elomagic.hl7inspector.app.desktop.messagelist;
 
-import com.alee.extended.label.WebStyledLabel;
-import com.alee.laf.list.ListCellParameters;
-import com.alee.laf.list.WebListCellRenderer;
-
 import de.elomagic.hl7inspector.shared.hl7.model.Message;
 import de.elomagic.hl7inspector.platform.utils.LocaleTool;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
+import javax.swing.DefaultListCellRenderer;
+import javax.swing.JLabel;
 import javax.swing.JList;
 import javax.swing.border.EmptyBorder;
 import java.awt.Component;
 import java.text.MessageFormat;
 
-public class MessageSummaryCellRenderer extends WebListCellRenderer<Message, JList<Message>, ListCellParameters<Message, JList<Message>>> {
+public class MessageSummaryCellRenderer extends DefaultListCellRenderer {
 
     private static final Logger LOGGER = LogManager.getLogger(MessageSummaryCellRenderer.class);
 
     @Override
-    public Component getListCellRendererComponent(JList list, Object value, int index, boolean isSelected, boolean cellHasFocus) {
+    public Component getListCellRendererComponent(JList<?> list, Object value, int index, boolean isSelected, boolean cellHasFocus) {
         try {
             Message message = (Message) value;
 
@@ -54,15 +52,15 @@ public class MessageSummaryCellRenderer extends WebListCellRenderer<Message, JLi
                 title = message.get(0).get(9).toHtmlEscapedString();
             }
 
-            WebStyledLabel label = (WebStyledLabel) super.getListCellRendererComponent(list, title, index, isSelected, cellHasFocus);
+            JLabel label = (JLabel) super.getListCellRendererComponent(list, title, index, isSelected, cellHasFocus);
 
-            String subline = LocaleTool.get("file_1arg", message.getMeta().isInMemory() ? LocaleTool.get("untitled") : message.getMeta().getFile().getFileName().toString());
-            String file = message.getMeta().isInMemory() ? LocaleTool.get("not_saved") : LocaleTool.get("file_1arg", message.getMeta().getFile().toString());
+            String subline = LocaleTool.get("file_1arg", message == null || message.getMeta().isInMemory() ? LocaleTool.get("untitled") : message.getMeta().getFile().getFileName().toString());
+            String file = message == null || message.getMeta().isInMemory() ? LocaleTool.get("not_saved") : LocaleTool.get("file_1arg", message.getMeta().getFile().toString());
             String tooltipPattern = "<html>{0}<br>{1}</html>";
             String tooltip = MessageFormat.format(tooltipPattern, title, file);
             label.setToolTipText(tooltip);
 
-            String pattern = "<html><b>{0}</b> {2}<br><small>{1}</small></<html>";
+            String pattern = "<html><b>{0}</b> {2}<br><small>{1}</small></html>";
             String text = MessageFormat.format(pattern, title, subline, timestamp);
 
             label.setBorder(new EmptyBorder(4, 4, 4, 4));

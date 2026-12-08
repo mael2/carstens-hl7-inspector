@@ -20,10 +20,10 @@
  */
 package de.elomagic.hl7inspector.platform.ui.themes;
 
-import com.alee.managers.style.Skin;
-import com.alee.skin.dark.WebDarkSkin;
+import com.formdev.flatlaf.FlatDarkLaf;
 import org.jetbrains.annotations.NotNull;
 
+import javax.swing.LookAndFeel;
 import java.io.InputStream;
 
 public class OutlineDarkTheme extends AbstractIconTheme {
@@ -52,8 +52,13 @@ public class OutlineDarkTheme extends AbstractIconTheme {
     }
 
     @Override
-    public @NotNull Class<? extends Skin> getSkin() {
-        return WebDarkSkin.class;
+    public @NotNull Class<? extends LookAndFeel> getLookAndFeelClass() {
+        return FlatDarkLaf.class;
+    }
+
+    @Override
+    public boolean isDark() {
+        return true;
     }
 
 }

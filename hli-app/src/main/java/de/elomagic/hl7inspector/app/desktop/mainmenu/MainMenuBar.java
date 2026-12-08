@@ -77,12 +77,14 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.event.EventListener;
 import org.springframework.stereotype.Component;
 
-import javax.annotation.PostConstruct;
+import jakarta.annotation.PostConstruct;
 import javax.swing.JCheckBoxMenuItem;
 import javax.swing.JMenu;
 import javax.swing.JMenuBar;
 import javax.swing.JMenuItem;
 import javax.swing.KeyStroke;
+import javax.swing.event.MenuEvent;
+import javax.swing.event.MenuListener;
 import java.awt.Desktop;
 import java.awt.event.InputEvent;
 import java.awt.event.KeyEvent;
@@ -165,20 +167,18 @@ public class MainMenuBar extends JMenuBar {
         miFile.add(beanFactory.getBean(SaveMessageFileAsAction.class).setAcceleratorKey(KeyStroke.getKeyStroke(KeyEvent.VK_S, PlatformTool.isMacOS() ? InputEvent.META_DOWN_MASK : InputEvent.CTRL_DOWN_MASK)));
         miFile.addSeparator();
         miFile.add(beanFactory.getBean(ExitAction.class));
-        miFile.addChangeListener(e -> {
-            if(((JMenuItem)e.getSource()).isSelected()) {
-                miOpenRecentFiles.removeAll();
+        miFile.addMenuListener(new MenuSelectedListener(() -> {
+            miOpenRecentFiles.removeAll();
 
-                configuration
-                        .getRecentOpenedFileModel()
-                        .stream()
-                        .map(file -> new FileRecentOpenAction(l -> beanFactory.getBean(MessageListPanel.class).importFiles(file), file))
-                        .map(JMenuItem::new)
-                        .forEach(miOpenRecentFiles::add);
+            configuration
+                    .getRecentOpenedFileModel()
+                    .stream()
+                    .map(file -> new FileRecentOpenAction(l -> beanFactory.getBean(MessageListPanel.class).importFiles(file), file))
+                    .map(JMenuItem::new)
+                    .forEach(miOpenRecentFiles::add);
 
-                miOpenRecentFiles.setEnabled(miOpenRecentFiles.getItemCount() != 0);
-            }
-        });
+            miOpenRecentFiles.setEnabled(miOpenRecentFiles.getItemCount() != 0);
+        }));
 
         return miFile;
     }
@@ -188,26 +188,23 @@ public class MainMenuBar extends JMenuBar {
         JMenuItem miEditRemoveItem = new JMenuItem(new RemoveItemAction(e -> doIfSelectedDocument(d -> d.getTree().removeNode())));
 
         JMenu menu = new JMenu(LocaleTool.get("edit"));
-        menu.addChangeListener(e -> {
-            if(((JMenuItem)e.getSource()).isSelected()) {
+        menu.addMenuListener(new MenuSelectedListener(() -> {
+            miEditItem.setEnabled(false);
+            miEditRemoveItem.setEnabled(false);
 
-                miEditItem.setEnabled(false);
-                miEditRemoveItem.setEnabled(false);
+            doIfSelectedDocument(d -> {
+                List<Hl7Object<?>> selectedObjects = d.getTree().getSelectedObjects();
 
-                doIfSelectedDocument(d -> {
-                    List<Hl7Object<?>> selectedObjects = d.getTree().getSelectedObjects();
+                if (!selectedObjects.isEmpty()) {
+                    Hl7Object<?> hl7o = selectedObjects.get(0);
 
-                    if (!selectedObjects.isEmpty()) {
-                        Hl7Object<?> hl7o = selectedObjects.get(0);
-
-                        if (!(hl7o instanceof EncodingObject)) {
-                            miEditItem.setEnabled(hl7o.getChildClass() != null);
-                            miEditRemoveItem.setEnabled(!HL7ObjectType.is(hl7o, HL7ObjectType.MESSAGE));
-                        }
+                    if (!(hl7o instanceof EncodingObject)) {
+                        miEditItem.setEnabled(hl7o.getChildClass() != null);
+                        miEditRemoveItem.setEnabled(!HL7ObjectType.is(hl7o, HL7ObjectType.MESSAGE));
                     }
-                });
-            }
-        });
+                }
+            });
+        }));
 
         menu.add(miEditItem);
         menu.add(miEditRemoveItem);
@@ -233,31 +230,61 @@ public class MainMenuBar extends JMenuBar {
 
     private JMenu createToolsMenu() {
         JMenu menu = new JMenu(LocaleTool.get("tools"));
-        menu.addChangeListener(e -> {
-            if (((JMenuItem) e.getSource()).isSelected()) {
-                menu.removeAll();
+        menu.addMenuListener(new MenuSelectedListener(() -> {
+            menu.removeAll();
 
-                menu.add(beanFactory.getBean(OpenFileExternalAction.class));
+            menu.add(beanFactory.getBean(OpenFileExternalAction.class));
+            menu.addSeparator();
+
+            listableBeanFactory.getBeansOfType(MainMenuDescriptor.class).values().stream()
+                    .sorted(Comparator.comparingDouble(MainMenuDescriptor::getPriority))
+                    .filter(d -> d.getMenuItems(MainMenuDescriptor.Category.TOOLS) != null)
+                    .flatMap(d -> d.getMenuItems(MainMenuDescriptor.Category.TOOLS).stream())
+                    .forEach(menu::add);
+
+            menu.add(beanFactory.getBean(ShowParserWindowAction.class));
+            menu.addSeparator();
+            menu.add(new ShowProfileManagerAction(e1 -> beanFactory.getBean(ProfileManagerDialog.class).ask()));
+
+            if (!PlatformTool.isMacOS()) {
                 menu.addSeparator();
-
-                listableBeanFactory.getBeansOfType(MainMenuDescriptor.class).values().stream()
-                        .sorted(Comparator.comparingDouble(MainMenuDescriptor::getPriority))
-                        .filter(d -> d.getMenuItems(MainMenuDescriptor.Category.TOOLS) != null)
-                        .flatMap(d -> d.getMenuItems(MainMenuDescriptor.Category.TOOLS).stream())
-                        .forEach(menu::add);
-
-                menu.add(beanFactory.getBean(ShowParserWindowAction.class));
-                menu.addSeparator();
-                menu.add(new ShowProfileManagerAction(e1 -> beanFactory.getBean(ProfileManagerDialog.class).ask()));
-
-                if (!PlatformTool.isMacOS()) {
-                    menu.addSeparator();
-                    menu.add(beanFactory.getBean(OpenSettingsAction.class));
-                }
+                menu.add(beanFactory.getBean(OpenSettingsAction.class));
             }
-        });
+        }));
 
         return menu;
+    }
+
+    /**
+     * Populates a menu once right before it is displayed. In contrast to a change listener it is not triggered again
+     * by every arm/rollover change while the popup is open, which would replace the menu items under the mouse pointer.
+     */
+    private static final class MenuSelectedListener implements MenuListener {
+
+        private final Runnable populate;
+
+        private MenuSelectedListener(Runnable populate) {
+            this.populate = populate;
+        }
+
+        @Override
+        public void menuSelected(MenuEvent e) {
+            try {
+                populate.run();
+            } catch (RuntimeException ex) {
+                LOGGER.error(ex.getMessage(), ex);
+            }
+        }
+
+        @Override
+        public void menuDeselected(MenuEvent e) {
+            // Nothing to do
+        }
+
+        @Override
+        public void menuCanceled(MenuEvent e) {
+            // Nothing to do
+        }
     }
 
     private JMenu createHelpMenu() {

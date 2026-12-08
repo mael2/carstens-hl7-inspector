@@ -30,7 +30,6 @@ import org.apache.logging.log4j.Logger;
 import org.jetbrains.annotations.NotNull;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.scheduling.annotation.Async;
-import org.springframework.scheduling.annotation.AsyncResult;
 import org.springframework.stereotype.Service;
 
 import java.io.IOException;
@@ -39,12 +38,14 @@ import java.net.HttpURLConnection;
 import java.net.InetSocketAddress;
 import java.net.Proxy;
 import java.net.ProxySelector;
+import java.net.URI;
 import java.net.URISyntaxException;
 import java.net.URL;
 import java.text.ParseException;
 import java.util.Calendar;
 import java.util.Date;
 import java.util.List;
+import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.Future;
 
 @Service
@@ -110,7 +111,7 @@ public class UpdateCheckerService {
 
     @Async
     public Future<UpdateAvailabilityCheckedEvent> checkAsync() {
-        return new AsyncResult<>(process());
+        return CompletableFuture.completedFuture(process());
     }
 
     private UpdateAvailabilityCheckedEvent process() {
@@ -140,7 +141,7 @@ public class UpdateCheckerService {
         try {
             String surl = ApplicationProperties.isMasterRelease() ?  ApplicationProperties.getHomepageManifestUrl() : ApplicationProperties.getHomepageManifestSnapshotUrl();
 
-            URL url = new URL(surl);
+            URL url = URI.create(surl).toURL();
             LOGGER.debug("Downloading manifest on {}", url);
 
             HttpURLConnection uc;

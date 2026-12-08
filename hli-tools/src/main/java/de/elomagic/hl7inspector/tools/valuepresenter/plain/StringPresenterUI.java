@@ -20,9 +20,6 @@
  */
 package de.elomagic.hl7inspector.tools.valuepresenter.plain;
 
-import com.alee.managers.style.StyleId;
-import com.alee.managers.style.StyleManager;
-
 import de.elomagic.hl7inspector.platform.ui.GenericFileFilter;
 import de.elomagic.hl7inspector.platform.ui.FormBuilder;
 import de.elomagic.hl7inspector.platform.ui.UIFactory;
@@ -37,7 +34,7 @@ import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 import org.springframework.stereotype.Component;
 
-import javax.annotation.PostConstruct;
+import jakarta.annotation.PostConstruct;
 import javax.swing.*;
 import java.awt.*;
 import java.io.IOException;
@@ -67,7 +64,7 @@ public class StringPresenterUI extends AbstractValueTypePresenterUI {
         toolbar.addSeparator();
         toolbar.add(UIFactory.createFlatIconButton(JButton.class, "fileopen.png", e -> handleLoadFile()));
         toolbar.add(UIFactory.createFlatIconButton(JButton.class, "document-save.png", e -> handleSaveFile(GenericFileFilter.TEXT_FILTER)));
-        StyleManager.setStyleId(toolbar, StyleId.toolbarUndecorated);
+        toolbar.setBorder(BorderFactory.createEmptyBorder());
 
         textArea.setLineWrap(true);
         JScrollPane scrollPane = new JScrollPane();

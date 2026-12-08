@@ -20,8 +20,6 @@
  */
 package de.elomagic.hl7inspector.app.desktop.messagelist;
 
-import com.alee.extended.dock.WebDockableFrame;
-
 import de.elomagic.hl7inspector.app.MessageWriterBean;
 import de.elomagic.hl7inspector.app.desktop.messagelist.actions.NewMessageAction;
 import de.elomagic.hl7inspector.app.desktop.messagelist.actions.OpenFileExternalAction;
@@ -45,6 +43,7 @@ import de.elomagic.hl7inspector.platform.ui.GenericFileFilter;
 import de.elomagic.hl7inspector.platform.ui.SimpleDialog;
 import de.elomagic.hl7inspector.platform.ui.TextDroppedEvent;
 import de.elomagic.hl7inspector.platform.ui.actions.RevealInExplorer;
+import de.elomagic.hl7inspector.platform.ui.components.DockableFrame;
 import de.elomagic.hl7inspector.platform.ui.listener.SimplifyPopupMenuListener;
 import de.elomagic.hl7inspector.platform.utils.LocaleTool;
 import de.elomagic.hl7inspector.platform.utils.PlatformTool;
@@ -67,7 +66,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.event.EventListener;
 import org.springframework.stereotype.Component;
 
-import javax.annotation.PostConstruct;
+import jakarta.annotation.PostConstruct;
 import javax.swing.BorderFactory;
 import javax.swing.JLabel;
 import javax.swing.JList;
@@ -104,7 +103,7 @@ import java.util.zip.ZipFile;
  * UI component of the left side of the main frame.
  */
 @Component
-public class MessageListPanel extends WebDockableFrame {
+public class MessageListPanel extends DockableFrame {
 
     private static final String SESSION_FILES = "sessionFiles.json";
 
@@ -257,8 +256,11 @@ public class MessageListPanel extends WebDockableFrame {
 
     private void saveCurrentSession() {
         try {
+            // Skip in-memory temps: they are deleted on exit (see clearInMemoryFolderQuietly).
             MessageMETA[] metas = messageListModel.stream()
                     .map(Message::getMeta)
+                    .filter(meta -> !meta.isInMemory())
+                    .filter(MessageMETA::isFileExists)
                     .toArray(MessageMETA[]::new);
 
             GsonTool.write(metas, PlatformTool.getTempAppFolder().resolve(SESSION_FILES));
@@ -573,6 +575,8 @@ public class MessageListPanel extends WebDockableFrame {
     @EventListener(BeforeApplicationExitEvent.class)
     public void handleBeforeApplicationExitEvent() {
         saveCurrentSession();
+        // Drop transient CDA/temp payloads so %TEMP%\hl7inspector\inmemory does not keep growing.
+        PlatformTool.clearInMemoryFolderQuietly();
     }
 
 }

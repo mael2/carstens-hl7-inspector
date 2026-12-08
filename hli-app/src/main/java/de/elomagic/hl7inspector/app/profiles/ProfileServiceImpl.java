@@ -43,7 +43,7 @@ import org.springframework.context.event.EventListener;
 import org.springframework.stereotype.Service;
 
 import javax.swing.DefaultListModel;
-import javax.xml.bind.JAXB;
+import jakarta.xml.bind.JAXB;
 import java.io.BufferedInputStream;
 import java.io.BufferedOutputStream;
 import java.io.IOException;

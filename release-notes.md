@@ -1,6 +1,18 @@
 # Release Notes #
 
-## 2.8.0 (Upcoming)
+## 2.9.0 (Unreleased)
+
+* 🔀 CHANGE Application display name renamed to "Carsten's HL7 Inspector"
+* 💣 BUGFIX Empty message list after multi-message file import. Fixed
+* 💣 BUGFIX Received messages increased the counter but did not appear in the list. Fixed
+* 💣 BUGFIX Import of multi-message files could fail with a null encoding. Fixed
+* 🆙 IMPROVEMENT Default send destination shown as localhost:2100
+* 🆙 IMPROVEMENT Default open-files import limit raised to 10000
+* 🆙 IMPROVEMENT Large CDA / multi-message file import stays roughly linear in time
+* 🆙 IMPROVEMENT MLLP send throughput for large payloads greatly improved
+* 🆙 IMPROVEMENT Temporary in-memory message files cleaned up on application exit
+
+## 2.8.0 (Unreleased)
 
 * 💣 BUGFIX Log4j injection fixed (CVE-2021-44228)
 * 💡 FEATURE Delimiters chars in editor now colorized

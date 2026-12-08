@@ -20,12 +20,10 @@
  */
 package de.elomagic.hl7inspector.tools.configuration.ui;
 
-import com.alee.extended.link.UrlLinkAction;
-import com.alee.extended.link.WebLink;
-
 import de.elomagic.hl7inspector.platform.ui.FormBuilder;
 import de.elomagic.hl7inspector.platform.ui.GenericFileFilter;
 import de.elomagic.hl7inspector.platform.ui.components.FileTextField;
+import de.elomagic.hl7inspector.platform.ui.components.LinkLabel;
 import de.elomagic.hl7inspector.platform.ui.themes.IconThemeManager;
 import de.elomagic.hl7inspector.platform.utils.LocaleTool;
 import de.elomagic.hl7inspector.shared.desktop.SettingsUIDescriptor;
@@ -34,7 +32,7 @@ import de.elomagic.hl7inspector.tools.configuration.ToolsConfiguration;
 import org.apache.commons.lang3.math.NumberUtils;
 import org.springframework.stereotype.Component;
 
-import javax.annotation.PostConstruct;
+import jakarta.annotation.PostConstruct;
 import javax.swing.Icon;
 import javax.swing.JPanel;
 import javax.swing.JTextField;
@@ -60,8 +58,8 @@ public class ValueViewerSettingsPanel extends SettingsUIDescriptor.AbstractSetti
                 .addSection("cda_viewer", 3)
                 .addRow("xslt_file", editXslt, 2, 1)
                 .addRow("cda_stylesheets_examples", 3)
-                .addRow(new WebLink(new UrlLinkAction("https://www.elga.gv.at/technischer-hintergrund/technische-elga-leitfaeden/")), 3, 0)
-                .addRow(new WebLink(new UrlLinkAction("https://hl7de.art-decor.org/index.php?prefix=abde-")), 3, 0)
+                .addRow(LinkLabel.forUrl("https://www.elga.gv.at/technischer-hintergrund/technische-elga-leitfaeden/"), 3, 0)
+                .addRow(LinkLabel.forUrl("https://hl7de.art-decor.org/index.php?prefix=abde-"), 3, 0)
                 .addRowSpacer()
                 .build();
 

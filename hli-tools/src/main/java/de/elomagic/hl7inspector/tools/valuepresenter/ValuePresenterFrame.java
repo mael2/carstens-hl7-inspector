@@ -20,11 +20,8 @@
  */
 package de.elomagic.hl7inspector.tools.valuepresenter;
 
-import com.alee.api.data.CompassDirection;
-import com.alee.extended.dock.WebDockableFrame;
-import com.alee.managers.style.StyleId;
-
 import de.elomagic.hl7inspector.platform.ui.FormBuilder;
+import de.elomagic.hl7inspector.platform.ui.components.DockableFrame;
 import de.elomagic.hl7inspector.platform.ui.themes.IconThemeManager;
 import de.elomagic.hl7inspector.platform.utils.LocaleTool;
 import de.elomagic.hl7inspector.shared.events.EditValuePresenterEvent;
@@ -42,7 +39,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.event.EventListener;
 import org.springframework.stereotype.Component;
 
-import javax.annotation.PostConstruct;
+import jakarta.annotation.PostConstruct;
 import javax.swing.BorderFactory;
 import javax.swing.JCheckBox;
 import javax.swing.JComboBox;
@@ -55,7 +52,7 @@ import java.awt.event.ActionEvent;
 import java.util.List;
 
 @Component
-public class ValuePresenterFrame extends WebDockableFrame {
+public class ValuePresenterFrame extends DockableFrame {
 
     private static final Logger LOGGER = LogManager.getLogger(ValuePresenterFrame.class);
 
@@ -76,7 +73,7 @@ public class ValuePresenterFrame extends WebDockableFrame {
 
     @PostConstruct
     private void initUI() {
-        setPosition(CompassDirection.east);
+        setPosition(Position.EAST);
 
         setLayout(new BorderLayout());
         setBorder(BorderFactory.createEmptyBorder());
@@ -88,7 +85,6 @@ public class ValuePresenterFrame extends WebDockableFrame {
         });
 
         cbDataType = new JComboBox<>(supportedValueTypeList.toArray(new ValueTypeDescription[0]));
-        cbDataType.putClientProperty(StyleId.STYLE_PROPERTY, StyleId.combobox);
         cbDataType.setRenderer(new ValueTypeDescriptionRenderer());
         cbDataType.addActionListener(this::handlePresenterChanged);
 

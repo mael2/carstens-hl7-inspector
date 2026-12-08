@@ -443,6 +443,14 @@ public class HL7MessageTokenStyle extends AbstractJFlexCTokenMaker {
 
 
   /**
+   * Returns the current lexical state.
+   */
+  public final int yystate() {
+    return zzLexicalState;
+  }
+
+
+  /**
    * Enters a new lexical state
    *
    * @param newState the new lexical state

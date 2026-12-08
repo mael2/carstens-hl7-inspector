@@ -58,13 +58,13 @@ public final class LocaleTool {
             String[] items = text.split("_");
 
             if(items.length == 2) {
-                return new Locale(items[0], items[1]);
+                return Locale.of(items[0], items[1]);
             }
 
-            return new Locale(items[0], items[1], items[2]);
+            return Locale.of(items[0], items[1], items[2]);
         }
 
-        return new Locale(text);
+        return Locale.of(text);
     }
 
     /**

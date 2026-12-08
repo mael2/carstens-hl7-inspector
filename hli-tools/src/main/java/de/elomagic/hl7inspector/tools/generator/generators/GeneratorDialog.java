@@ -91,7 +91,7 @@ public class GeneratorDialog extends MyBaseDialog {
             }
         });
 
-        setSize(600, 480);
+        packToSize(600, 480);
         setModal(true);
     }
 

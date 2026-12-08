@@ -35,14 +35,13 @@ import de.elomagic.hl7inspector.shared.configuration.SharedConfiguration;
 import de.elomagic.hl7inspector.shared.desktop.MainToolBarDescriptor;
 import de.elomagic.hl7inspector.shared.ui.actions.ShowDocumentFindBarAction;
 
-import com.alee.managers.style.StyleId;
-import com.alee.managers.style.StyleManager;
+import com.formdev.flatlaf.FlatClientProperties;
 import org.springframework.beans.factory.BeanFactory;
 import org.springframework.beans.factory.ListableBeanFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.event.EventListener;
 
-import javax.annotation.PostConstruct;
+import jakarta.annotation.PostConstruct;
 import javax.swing.*;
 import java.awt.*;
 import java.util.Comparator;
@@ -69,7 +68,7 @@ public class MainToolBar extends JToolBar {
         setFloatable(true);
         setOrientation(configuration.getToolbarPosition().getOrientation());
 
-        StyleManager.setStyleId(this, StyleId.toolbarUndecorated);
+        setBorder(BorderFactory.createEmptyBorder());
 
         rebuildButtons();
     }
@@ -113,10 +112,10 @@ public class MainToolBar extends JToolBar {
 
     @Override
     public Component add(Component comp) {
-        if (AbstractButton.class.isAssignableFrom(comp.getClass())) {
-            AbstractButton button = (AbstractButton) comp;
+        if (comp instanceof AbstractButton button) {
             button.setText(null);
-            button.putClientProperty( StyleId.STYLE_PROPERTY, StyleId.buttonIconHover);
+            button.putClientProperty(FlatClientProperties.BUTTON_TYPE, FlatClientProperties.BUTTON_TYPE_TOOLBAR_BUTTON);
+            button.setFocusable(false);
         }
 
         return super.add(comp);

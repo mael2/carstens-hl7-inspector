@@ -41,7 +41,7 @@ import org.springframework.beans.factory.BeanFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
 
-import javax.annotation.PostConstruct;
+import jakarta.annotation.PostConstruct;
 import java.util.List;
 
 @Component
@@ -101,7 +101,7 @@ public class ProfileDefinitionDialog extends AbstractPanelDialog<Profile> {
             getPanel(DataTypePanel.class).setDialog(this);
             getPanel(TablePanel.class).setDialog(this);
 
-            setSize(750, 500);
+            packToSize(750, 500);
             center(getOwner());
         } catch(Exception e) {
             LOGGER.error(e.getMessage(), e);

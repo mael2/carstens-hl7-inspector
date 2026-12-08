@@ -43,7 +43,7 @@ import org.springframework.beans.factory.BeanFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
 
-import javax.annotation.PostConstruct;
+import jakarta.annotation.PostConstruct;
 import javax.swing.JButton;
 import javax.swing.JList;
 import javax.swing.JPanel;
@@ -95,7 +95,7 @@ public class ProfileManagerDialog extends MyBaseDialog {
             }
         });
 
-        setSize(600, 480);
+        packToSize(600, 480);
     }
 
     private JPanel createButtonPanel() {

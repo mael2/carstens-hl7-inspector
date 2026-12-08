@@ -20,17 +20,13 @@
  */
 package de.elomagic.hl7inspector.platform.utils.formatter;
 
-import com.alee.extended.overlay.WebOverlay;
-
-import org.jetbrains.annotations.NotNull;
-
 public class NumberRangeFormatter extends AbstractOverlayFormatter {
 
     private final int low;
     private final int high;
 
-    public NumberRangeFormatter(@NotNull WebOverlay overlay, int low, int high) {
-        super(overlay);
+    public NumberRangeFormatter(int low, int high) {
+        super();
 
         this.low = low;
         this.high = high;

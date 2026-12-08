@@ -20,9 +20,6 @@
  */
 package de.elomagic.hl7inspector.app.desktop;
 
-import com.alee.laf.window.WebFrame;
-import com.alee.managers.style.StyleId;
-
 import de.elomagic.hl7inspector.Hl7Inspector;
 import de.elomagic.hl7inspector.app.desktop.mainbar.MainToolBar;
 import de.elomagic.hl7inspector.app.desktop.mainmenu.MainMenuBar;
@@ -42,7 +39,8 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.event.EventListener;
 import org.springframework.stereotype.Component;
 
-import javax.annotation.PostConstruct;
+import jakarta.annotation.PostConstruct;
+import javax.swing.JFrame;
 import javax.swing.SwingUtilities;
 import javax.swing.WindowConstants;
 import java.awt.BorderLayout;
@@ -85,7 +83,7 @@ import java.util.Objects;
  * @see de.elomagic.hl7inspector.app.desktop
  */
 @Component
-public class Desktop extends WebFrame<Desktop> {
+public class Desktop extends JFrame {
 
     private final transient SharedConfiguration configuration = SharedConfiguration.getInstance();
 
@@ -97,7 +95,7 @@ public class Desktop extends WebFrame<Desktop> {
     private final StatusPanel statusPanel;
 
     public @Autowired Desktop(EventMessengerProcessor eventMessengerProcessor, MainCenterSplitPanel mainCenterSplitPanel, StatusPanel statusPanel, MainMenuBar mainMenuBar, MainToolBar mainToolBar) {
-        super(StyleId.frameDecorated);
+        super();
 
         this.eventMessengerProcessor = eventMessengerProcessor;
 

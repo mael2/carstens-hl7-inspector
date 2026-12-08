@@ -20,12 +20,6 @@
  */
 package de.elomagic.hl7inspector.tools.generator.ui;
 
-import com.alee.extended.layout.HorizontalFlowLayout;
-import com.alee.laf.combobox.WebComboBox;
-import com.alee.laf.panel.WebPanel;
-import com.alee.managers.style.StyleId;
-import com.alee.managers.style.StyleManager;
-
 import de.elomagic.hl7inspector.platform.configuration.Configuration;
 import de.elomagic.hl7inspector.platform.events.EventMessengerProcessor;
 import de.elomagic.hl7inspector.platform.events.OpenDocumentEvent;
@@ -63,22 +57,23 @@ import org.springframework.beans.factory.BeanFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
 
-import javax.annotation.PostConstruct;
+import jakarta.annotation.PostConstruct;
 import javax.swing.*;
+import java.awt.FlowLayout;
 import java.io.InputStream;
 import java.nio.charset.Charset;
 import java.nio.file.Files;
 import java.nio.file.Path;
 
 @Component
-public class TemplateOptionsPanel extends WebPanel implements RefreshUIFacade, SelectPathFacade {
+public class TemplateOptionsPanel extends JPanel implements RefreshUIFacade, SelectPathFacade {
 
     private static final Logger LOGGER = LogManager.getLogger(TemplateOptionsPanel.class);
 
     private final transient EventMessengerProcessor eventMessengerProcessor;
     private final transient BeanFactory beanFactory;
 
-    private final WebComboBox cbEncoding = UIFactory.createCharsetComboBox();
+    private final JComboBox<Charset> cbEncoding = UIFactory.createCharsetComboBox();
     private final JLabel lbTarget = UIFactory.createLabel(LocaleTool.get("unknown"));
 
     private final JSpinner editAmount = new JSpinner(new SpinnerNumberModel(50, 0, 1000000, 50));
@@ -130,7 +125,7 @@ public class TemplateOptionsPanel extends WebPanel implements RefreshUIFacade, S
     }
 
     private JPanel createStartStopBar() {
-        JPanel bar = new JPanel(new HorizontalFlowLayout());
+        JPanel bar = new JPanel(new FlowLayout(FlowLayout.LEFT, 0, 0));
 
         btStop.setEnabled(false);
 
@@ -149,7 +144,7 @@ public class TemplateOptionsPanel extends WebPanel implements RefreshUIFacade, S
 
         buttonBar.setFloatable(false);
         buttonBar.setRollover(true);
-        StyleManager.setStyleId(buttonBar, StyleId.toolbarUndecorated);
+        buttonBar.setBorder(BorderFactory.createEmptyBorder());
 
         buttonBar.add(UIFactory.createFlatIconButton(JButton.class, "document-new.png", e -> newTemplate()));
         buttonBar.add(UIFactory.createFlatIconButton(JButton.class, "document-open.png", e -> openTemplate()));

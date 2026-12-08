@@ -40,7 +40,6 @@ import javax.swing.JScrollPane;
 import javax.swing.JTabbedPane;
 import javax.swing.JTextArea;
 import java.awt.BorderLayout;
-import java.awt.Dimension;
 import java.awt.Font;
 import java.security.cert.CertificateException;
 
@@ -58,7 +57,7 @@ public class PrivateKeyDialog extends MyBaseDialog {
     public PrivateKeyDialog() {
         setTitle(LocaleTool.get("configure_private_key_certificate"));
         setModal(true);
-        setSize(new Dimension(720,640));
+        packToSize(720, 640);
         getBanner().setVisible(false);
 
         JTabbedPane tabPanel = new JTabbedPane();

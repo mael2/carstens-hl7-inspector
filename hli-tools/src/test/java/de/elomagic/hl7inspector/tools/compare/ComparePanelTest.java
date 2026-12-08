@@ -1,6 +1,6 @@
 package de.elomagic.hl7inspector.tools.compare;
 
-import com.alee.laf.WebLookAndFeel;
+import com.formdev.flatlaf.FlatLightLaf;
 import de.elomagic.hl7inspector.shared.hl7.model.Message;
 import de.elomagic.hl7inspector.tools.TestTool;
 
@@ -16,7 +16,7 @@ class ComparePanelTest {
 
     @BeforeEach
     void beforeEach() {
-        WebLookAndFeel.install();
+        FlatLightLaf.setup();
 
         comparePanel = new ComparePanel(null, null);
     }

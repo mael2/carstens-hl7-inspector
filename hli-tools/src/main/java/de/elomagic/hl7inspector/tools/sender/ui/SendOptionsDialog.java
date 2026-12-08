@@ -20,8 +20,6 @@
  */
 package de.elomagic.hl7inspector.tools.sender.ui;
 
-import com.alee.laf.combobox.WebComboBox;
-
 import de.elomagic.hl7inspector.platform.ui.FormBuilder;
 import de.elomagic.hl7inspector.platform.ui.UIFactory;
 import de.elomagic.hl7inspector.platform.ui.actions.GenericAction;
@@ -42,7 +40,7 @@ import org.springframework.beans.factory.config.ConfigurableBeanFactory;
 import org.springframework.context.annotation.Scope;
 import org.springframework.stereotype.Component;
 
-import javax.annotation.PostConstruct;
+import jakarta.annotation.PostConstruct;
 import javax.swing.ButtonGroup;
 import javax.swing.JButton;
 import javax.swing.JCheckBox;
@@ -70,7 +68,7 @@ public class SendOptionsDialog extends FormDialog<SendOptions> {
     private JRadioButton rbMessagesFromFolder;
     private FolderTextField edSourceFolder;
     private JComboBox<String> cbDest;
-    private WebComboBox cbEncoding;
+    private JComboBox<Charset> cbEncoding;
     private JCheckBox cbReuse;
     private final JLabel lblTlsStatus = new JLabel(LocaleTool.get("unknown"));
 
@@ -126,7 +124,7 @@ public class SendOptionsDialog extends FormDialog<SendOptions> {
 
         getContentPane().add(grid, BorderLayout.CENTER);
 
-        setSize(800, getPreferredSize().height);
+        packToSize(800, 0);
 
         setLocationRelativeTo(getOwner());
     }
@@ -141,7 +139,7 @@ public class SendOptionsDialog extends FormDialog<SendOptions> {
         edSourceFolder.setPath(options.getSourceFolder());
         certificatesDialog.bindBean(options.getTlsOptions());
 
-        cbDest.setSelectedItem(options.getHost());
+        cbDest.setSelectedItem(options.getHost() + ":" + options.getPort());
 
         cbEncoding.setSelectedItem(options.getEncoding());
         cbReuse.setSelected(options.isKeepSocket());

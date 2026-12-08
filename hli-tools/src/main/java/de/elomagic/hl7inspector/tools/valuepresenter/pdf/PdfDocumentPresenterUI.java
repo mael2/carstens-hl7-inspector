@@ -20,8 +20,6 @@
  */
 package de.elomagic.hl7inspector.tools.valuepresenter.pdf;
 
-import com.alee.managers.style.StyleId;
-import com.alee.managers.style.StyleManager;
 import de.elomagic.hl7inspector.platform.ui.GenericFileFilter;
 import de.elomagic.hl7inspector.platform.ui.UIFactory;
 import de.elomagic.hl7inspector.tools.valuepresenter.ValueException;
@@ -35,7 +33,7 @@ import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 import org.springframework.stereotype.Component;
 
-import javax.annotation.PostConstruct;
+import jakarta.annotation.PostConstruct;
 import javax.swing.*;
 import java.awt.*;
 import java.awt.image.BufferedImage;
@@ -72,7 +70,7 @@ public class PdfDocumentPresenterUI extends AbstractValueTypePresenterUI {
         buttonBar.add(UIFactory.createFlatIconButton(JButton.class,"previous.png", e -> previousPage()));
         buttonBar.add(UIFactory.createFlatIconButton(JButton.class,"next.png", e -> nextPage()));
         buttonBar.add(lbPageIndex);
-        StyleManager.setStyleId(buttonBar, StyleId.toolbarUndecorated);
+        buttonBar.setBorder(BorderFactory.createEmptyBorder());
 
         add(buttonBar, BorderLayout.NORTH);
         add(scrollPane, BorderLayout.CENTER);

@@ -32,7 +32,7 @@ import de.elomagic.hl7inspector.shared.configuration.SharedConfiguration;
 import org.jetbrains.annotations.NotNull;
 import org.springframework.stereotype.Component;
 
-import javax.annotation.PostConstruct;
+import jakarta.annotation.PostConstruct;
 import javax.swing.AbstractAction;
 import javax.swing.Action;
 import javax.swing.Icon;

@@ -6,7 +6,7 @@
         </Console>
     </Appenders>
     <Loggers>
-        <Logger name="de.elomagic" level="trace" additivity="false">
+        <Logger name="de.elomagic" level="info" additivity="false">
             <AppenderRef ref="ConsoleStd"/>
         </Logger>
         <Root level="info">

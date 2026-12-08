@@ -20,7 +20,7 @@
  */
 package de.elomagic.hl7inspector.shared.desktop;
 
-import com.alee.extended.dock.WebDockableFrame;
+import de.elomagic.hl7inspector.platform.ui.components.DockableFrame;
 
 import org.jetbrains.annotations.Nullable;
 import org.pf4j.ExtensionPoint;
@@ -28,6 +28,6 @@ import org.pf4j.ExtensionPoint;
 public interface ValueEditorDescriptor extends ExtensionPoint {
 
     @Nullable
-    WebDockableFrame getDockableFrame();
+    DockableFrame getDockableFrame();
 
 }

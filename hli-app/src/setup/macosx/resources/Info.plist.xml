@@ -3,7 +3,7 @@
 <plist version="0.9">
     <dict>
         <key>CFBundleName</key>
-        <string>HL7 Inspector</string>
+        <string>Carsten's HL7 Inspector</string>
         <key>CFBundleIdentifier</key>
         <string>de.elomagic.hl7inspector</string>
         <key>CFBundleVersion</key>
@@ -21,7 +21,7 @@
         <key>CFBundleSignature</key>
         <string>????</string>
         <key>CFBundleGetInfoString</key>
-        <string>HL7 Inspector #APP_VERSION#, Website: http://www.elomagic.com</string>
+        <string>Carsten's HL7 Inspector #APP_VERSION#, Website: http://www.elomagic.com</string>
         <key>CFBundleInfoDictionaryVersion</key>
         <string>6.0</string>
         <key>CFBundleIconFile</key>

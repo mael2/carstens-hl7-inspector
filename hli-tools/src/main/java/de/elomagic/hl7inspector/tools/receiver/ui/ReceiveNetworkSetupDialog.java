@@ -33,7 +33,7 @@ import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 import org.springframework.stereotype.Component;
 
-import javax.annotation.PostConstruct;
+import jakarta.annotation.PostConstruct;
 import javax.swing.JButton;
 import javax.swing.JComboBox;
 import javax.swing.JLabel;
@@ -81,9 +81,7 @@ public class ReceiveNetworkSetupDialog extends MyBaseDialog {
 
         getContentPane().add(grid, BorderLayout.CENTER);
 
-        pack();
-
-        setSize(400, getPreferredSize().height);
+        packToSize(400, 0);
 
         setLocationRelativeTo(getOwner());
     }

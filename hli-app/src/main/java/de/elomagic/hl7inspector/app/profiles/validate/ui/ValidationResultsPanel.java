@@ -20,9 +20,7 @@
  */
 package de.elomagic.hl7inspector.app.profiles.validate.ui;
 
-import com.alee.extended.link.AbstractLinkAction;
-import com.alee.extended.link.WebLink;
-
+import de.elomagic.hl7inspector.platform.ui.components.LinkLabel;
 import de.elomagic.hl7inspector.shared.events.MessageNodeSelectionChangedEvent;
 import de.elomagic.hl7inspector.shared.hl7.HL7Path;
 import de.elomagic.hl7inspector.shared.profiles.model.ValidateStatus;
@@ -40,10 +38,9 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.event.EventListener;
 import org.springframework.stereotype.Component;
 
-import javax.annotation.PostConstruct;
+import jakarta.annotation.PostConstruct;
 import javax.swing.*;
 import java.awt.*;
-import java.awt.event.ActionEvent;
 import java.util.List;
 
 @Component("ValidationResultsPanel")
@@ -110,12 +107,7 @@ public class ValidationResultsPanel extends AbstractToolTabDocumentPanel {
             return new JLabel("?");
         }
 
-       return new WebLink(path.asText(), new AbstractLinkAction() {
-           @Override
-           public void linkExecuted(ActionEvent event) {
-               eventMessengerProcessor.publishEvent(new MessageNodeSelectionChangedEvent(this, null, path, null));
-           }
-       });
+       return new LinkLabel(path.asText(), event -> eventMessengerProcessor.publishEvent(new MessageNodeSelectionChangedEvent(this, null, path, null)));
    }
 
    private long aggregate(ValidateStatus vs, List<ValidateResult> list) {

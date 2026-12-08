@@ -20,16 +20,13 @@
  */
 package de.elomagic.hl7inspector.tools.valuepresenter.xml;
 
-import com.alee.extended.link.LinkAction;
-import com.alee.extended.link.WebLink;
-import com.alee.managers.style.StyleId;
-import com.alee.managers.style.StyleManager;
 import com.sun.net.httpserver.HttpExchange;
 
 import de.elomagic.hl7inspector.platform.events.EventMessengerProcessor;
 import de.elomagic.hl7inspector.platform.ui.FormBuilder;
 import de.elomagic.hl7inspector.platform.ui.GenericFileFilter;
 import de.elomagic.hl7inspector.platform.ui.UIFactory;
+import de.elomagic.hl7inspector.platform.ui.components.LinkLabel;
 import de.elomagic.hl7inspector.platform.ui.themes.IconThemeManager;
 import de.elomagic.hl7inspector.platform.utils.LocaleTool;
 import de.elomagic.hl7inspector.platform.utils.PlatformTool;
@@ -49,8 +46,8 @@ import org.springframework.beans.factory.BeanFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
 
-import javax.annotation.PostConstruct;
-import javax.swing.Icon;
+import jakarta.annotation.PostConstruct;
+import javax.swing.BorderFactory;
 import javax.swing.JButton;
 import javax.swing.JEditorPane;
 import javax.swing.JLabel;
@@ -62,7 +59,6 @@ import javax.xml.transform.TransformerFactory;
 import javax.xml.transform.stream.StreamResult;
 import javax.xml.transform.stream.StreamSource;
 import java.awt.BorderLayout;
-import java.awt.event.ActionEvent;
 import java.io.ByteArrayInputStream;
 import java.io.ByteArrayOutputStream;
 import java.io.FileNotFoundException;
@@ -106,7 +102,7 @@ public class CdaPresenterUI extends AbstractValueTypePresenterUI {
         toolbar.addSeparator();
         toolbar.add(UIFactory.createFlatIconButton(JButton.class, "fileopen.png", e -> handleLoadFile(GenericFileFilter.CDA_FILTER)));
         toolbar.add(UIFactory.createFlatIconButton(JButton.class, "document-save.png", e -> handleSaveFile(GenericFileFilter.CDA_FILTER)));
-        StyleManager.setStyleId(toolbar, StyleId.toolbarUndecorated);
+        toolbar.setBorder(BorderFactory.createEmptyBorder());
 
         add(toolbar, BorderLayout.NORTH);
         add(scrollPane, BorderLayout.CENTER);
@@ -228,22 +224,7 @@ public class CdaPresenterUI extends AbstractValueTypePresenterUI {
                 .add(new JLabel(IconThemeManager.getImageIcon("warning-32.png")), 1, 0, 3, 0)
                 .setColumnOffset(1)
                 .addRow("no_xslt_warning", 1)
-                .addRow(new WebLink(StyleId.link,  new LinkAction() {
-                    @Override
-                    public Icon getIcon() {
-                        return null;
-                    }
-
-                    @Override
-                    public String getText() {
-                        return LocaleTool.get("click_here_to_configure_xslt");
-                    }
-
-                    @Override
-                    public void linkExecuted(ActionEvent event) {
-                        eventMessengerProcessor.publishEvent(new OpenSettingsEvent(this));
-                    }
-                }), 2, 1)
+                .addRow(new LinkLabel(LocaleTool.get("click_here_to_configure_xslt"), event -> eventMessengerProcessor.publishEvent(new OpenSettingsEvent(this))), 2, 1)
                 .build();
 
         scrollPane.setViewportView(grid);

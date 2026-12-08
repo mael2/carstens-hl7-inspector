@@ -20,9 +20,10 @@
  */
 package de.elomagic.hl7inspector.platform.ui.themes;
 
-import com.alee.managers.style.Skin;
-import com.alee.skin.light.WebLightSkin;
+import com.formdev.flatlaf.FlatLightLaf;
 import org.jetbrains.annotations.NotNull;
+
+import javax.swing.LookAndFeel;
 
 public class OutlineTheme extends AbstractIconTheme {
 
@@ -45,8 +46,8 @@ public class OutlineTheme extends AbstractIconTheme {
     }
 
     @Override
-    public @NotNull Class<? extends Skin> getSkin() {
-        return WebLightSkin.class;
+    public @NotNull Class<? extends LookAndFeel> getLookAndFeelClass() {
+        return FlatLightLaf.class;
     }
 
 }

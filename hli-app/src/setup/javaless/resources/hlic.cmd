@@ -9,7 +9,7 @@ if exist "%JAVACMD%" goto chkHome
 
 echo The JAVA_HOME environment variable is not defined correctly >&2
 echo This environment variable is needed to run this program >&2
-echo NB: JAVA_HOME should point to a Java 11 >&2
+echo NB: JAVA_HOME should point to a Java 21 >&2
 goto error
 
 :chkHome

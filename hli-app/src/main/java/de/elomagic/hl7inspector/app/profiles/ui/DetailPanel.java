@@ -20,10 +20,7 @@
  */
 package de.elomagic.hl7inspector.app.profiles.ui;
 
-import com.alee.api.data.CompassDirection;
-import com.alee.extended.dock.WebDockableFrame;
-import com.alee.managers.style.StyleId;
-
+import de.elomagic.hl7inspector.platform.ui.components.DockableFrame;
 import de.elomagic.hl7inspector.shared.events.MessageNodeSelectionChangedEvent;
 import de.elomagic.hl7inspector.app.profiles.MessageDescriptor;
 import de.elomagic.hl7inspector.shared.profiles.model.Profile;
@@ -38,7 +35,7 @@ import java.awt.BorderLayout;
 import java.awt.Color;
 import java.awt.Dimension;
 import java.awt.Font;
-import javax.annotation.PostConstruct;
+import jakarta.annotation.PostConstruct;
 import javax.swing.*;
 import javax.swing.border.EmptyBorder;
 import javax.swing.text.html.HTMLDocument;
@@ -47,7 +44,7 @@ import javax.swing.text.html.HTMLDocument;
  * The panel on the right side of the main frame.
  */
 @Component
-public class DetailPanel extends WebDockableFrame {
+public class DetailPanel extends DockableFrame {
 
     private final ProfileServiceImpl profileService;
     private JEditorPane editorPane;
@@ -61,14 +58,13 @@ public class DetailPanel extends WebDockableFrame {
 
     @PostConstruct
     private void initUI() {
-        setPosition(CompassDirection.east);
+        setPosition(Position.EAST);
 
         setLayout(new BorderLayout());
         setBorder(BorderFactory.createEmptyBorder());
         setPreferredSize(new Dimension(200, 600));
 
         editorPane = new JEditorPane();
-        editorPane.putClientProperty(StyleId.STYLE_PROPERTY, StyleId.editorpane);
         editorPane.setEditable(false);
         editorPane.setContentType("text/html");
 

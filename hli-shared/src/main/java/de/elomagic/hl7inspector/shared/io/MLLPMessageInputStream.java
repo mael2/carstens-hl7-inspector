@@ -28,14 +28,12 @@ import de.elomagic.hl7inspector.platform.utils.LocaleTool;
 import de.elomagic.hl7inspector.platform.utils.MetricBean;
 
 import org.apache.commons.lang3.time.StopWatch;
-import org.apache.logging.log4j.Level;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
 import java.io.BufferedInputStream;
-import java.io.ByteArrayOutputStream;
 import java.io.Closeable;
 import java.io.IOException;
 import java.io.InputStream;
@@ -51,12 +49,15 @@ public class MLLPMessageInputStream implements Closeable {
     private static final Logger LOGGER = LogManager.getLogger(MLLPMessageInputStream.class);
 
     private static final int END_OF_STREAM_BYTE = -1;
+    private static final int INITIAL_BUFFER_CAPACITY = 64 * 1024;
 
     private final BufferedInputStream in;
     private final Frame frame;
     private final Charset encoding;
 
-    private ByteArrayOutputStream buffer;
+    /** Growing payload buffer (avoids ByteArrayOutputStream.toByteArray() per byte). */
+    private byte[] buffer = new byte[INITIAL_BUFFER_CAPACITY];
+    private int bufferSize;
 
     private final List<IOBytesReadListener> listener = new ArrayList<>();
 
@@ -86,27 +87,26 @@ public class MLLPMessageInputStream implements Closeable {
             return null;
         }
 
-        buffer = new ByteArrayOutputStream();
+        bufferSize = 0;
         LOGGER.debug("Reading message including stop frame");
         while (!done) {
-            LOGGER.trace("Waiting for a byte...");
             int b = in.read();
-            LOGGER.printf(Level.TRACE, "Byte 0x%02X received", b);
 
             if (b == END_OF_STREAM_BYTE) {
                 throw new UnexpectedEndOfStreamException();
             } else {
                 bytesReads++;
-                buffer.write(b);
+                appendByte((byte) b);
                 done = checkOnStopBytes();
             }
         }
 
-        LOGGER.debug("Stop frame matched");
+        LOGGER.debug("Stop frame matched ({} payload bytes)", bufferSize - frame.getStopBytesLength());
 
-        byte[] data = Arrays.copyOf(buffer.toByteArray(), buffer.size() - frame.getStopBytesLength());
+        int stopLen = frame.getStopBytesLength();
+        byte[] data = Arrays.copyOf(buffer, bufferSize - stopLen);
         fireBytesReceived(data, encoding);
-        fireBytesReceived(Arrays.copyOfRange(buffer.toByteArray(), buffer.size()-frame.getStopBytesLength(), buffer.size()), null);
+        fireBytesReceived(Arrays.copyOfRange(buffer, bufferSize - stopLen, bufferSize), null);
 
         String text = new String(data, encoding);
         if (!text.endsWith("" + Delimiters.DEFAULT_SEGMENT_SEPARATOR)) {
@@ -133,9 +133,7 @@ public class MLLPMessageInputStream implements Closeable {
     private boolean waitForStartFrame() throws IOException {
         int b;
         do {
-            LOGGER.trace("Waiting for a start frame byte...");
             b = in.read();
-            LOGGER.printf(Level.TRACE, "Byte 0x%02X received", b);
             bytesReads++;
 
             if (b == END_OF_STREAM_BYTE) {
@@ -150,21 +148,32 @@ public class MLLPMessageInputStream implements Closeable {
         return true;
     }
 
+    private void appendByte(byte value) {
+        if (bufferSize >= buffer.length) {
+            buffer = Arrays.copyOf(buffer, buffer.length * 2);
+        }
+        buffer[bufferSize++] = value;
+    }
+
     /**
-     * Checks buffer on trailing stop frame
+     * Checks buffer on trailing stop frame in O(stopLen) without copying the payload.
      *
      * @return Returns true when the last bytes match the stop frame byte(s).
      */
     private boolean checkOnStopBytes() {
-        boolean result = false;
-
-        // Check on stop frame
-        if(buffer.size() >= frame.getStopBytesLength()) {
-            result = Arrays.equals(frame.getStopBytes(), 0, frame.getStopBytesLength(),
-                    buffer.toByteArray(), buffer.size()-frame.getStopBytesLength(), buffer.size());
+        int stopLen = frame.getStopBytesLength();
+        if (bufferSize < stopLen) {
+            return false;
         }
 
-        return result;
+        byte[] stop = frame.getStopBytes();
+        int offset = bufferSize - stopLen;
+        for (int i = 0; i < stopLen; i++) {
+            if (buffer[offset + i] != stop[i]) {
+                return false;
+            }
+        }
+        return true;
     }
 
     @Override

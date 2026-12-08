@@ -25,7 +25,7 @@ import de.elomagic.hl7inspector.platform.ui.listener.SimplifyComponentVisibility
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
 
-import javax.annotation.PostConstruct;
+import jakarta.annotation.PostConstruct;
 import javax.swing.JSplitPane;
 import java.awt.event.ComponentEvent;
 

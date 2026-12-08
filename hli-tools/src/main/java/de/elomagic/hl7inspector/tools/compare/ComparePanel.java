@@ -20,8 +20,6 @@
  */
 package de.elomagic.hl7inspector.tools.compare;
 
-import com.alee.extended.panel.WebComponentPane;
-
 import de.elomagic.hl7inspector.platform.events.EventMessengerProcessor;
 import de.elomagic.hl7inspector.platform.events.OpenDocumentEvent;
 import de.elomagic.hl7inspector.platform.ui.DragAndDropListener;
@@ -38,7 +36,7 @@ import org.jetbrains.annotations.Nullable;
 import org.springframework.beans.factory.BeanFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 
-import javax.annotation.PostConstruct;
+import jakarta.annotation.PostConstruct;
 import javax.swing.*;
 import java.awt.*;
 import java.awt.dnd.DropTarget;
@@ -47,7 +45,7 @@ import java.text.MessageFormat;
 import java.util.List;
 
 @org.springframework.stereotype.Component
-public class ComparePanel extends WebComponentPane implements DragAndDropListener {
+public class ComparePanel extends JPanel implements DragAndDropListener {
 
     private static final String SPAN = "span";
 

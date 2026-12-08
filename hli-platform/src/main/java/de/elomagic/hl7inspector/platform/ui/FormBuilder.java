@@ -20,9 +20,6 @@
  */
 package de.elomagic.hl7inspector.platform.ui;
 
-import com.alee.managers.style.StyleId;
-
-import de.elomagic.hl7inspector.platform.ui.themes.SkinExtensionStyles;
 import de.elomagic.hl7inspector.platform.utils.LocaleTool;
 
 import org.jetbrains.annotations.Nls;
@@ -199,7 +196,6 @@ public class FormBuilder {
 
     public FormBuilder addSection(@Nls @NotNull String resourceKey, int columnSpan) {
         JLabel label = UIFactory.createH2Label(resourceKey);
-        label.putClientProperty(StyleId.STYLE_PROPERTY, SkinExtensionStyles.labelGradient);
         grid.add(label, createGridBagConstraint(columnOffset, row++, columnSpan, 1));
         col = 0;
         return this;

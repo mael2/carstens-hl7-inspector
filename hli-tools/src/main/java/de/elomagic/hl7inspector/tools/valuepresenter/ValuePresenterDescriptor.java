@@ -20,8 +20,7 @@
  */
 package de.elomagic.hl7inspector.tools.valuepresenter;
 
-import com.alee.extended.dock.WebDockableFrame;
-
+import de.elomagic.hl7inspector.platform.ui.components.DockableFrame;
 import de.elomagic.hl7inspector.shared.desktop.ValueEditorDescriptor;
 
 import org.jetbrains.annotations.Nullable;
@@ -38,7 +37,7 @@ public class ValuePresenterDescriptor implements ValueEditorDescriptor {
     }
 
     @Override
-    public @Nullable WebDockableFrame getDockableFrame() {
+    public @Nullable DockableFrame getDockableFrame() {
         return valuePresenterFrame;
     }
 

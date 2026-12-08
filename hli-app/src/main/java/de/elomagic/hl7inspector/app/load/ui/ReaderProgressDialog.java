@@ -20,8 +20,6 @@
  */
 package de.elomagic.hl7inspector.app.load.ui;
 
-import com.alee.laf.window.WebDialog;
-
 import de.elomagic.hl7inspector.app.desktop.messagelist.MessageListModel;
 import de.elomagic.hl7inspector.app.desktop.messagelist.MessageListPanel;
 import de.elomagic.hl7inspector.app.load.MessageImportEvent;
@@ -33,9 +31,11 @@ import de.elomagic.hl7inspector.platform.ui.SimpleDialog;
 import de.elomagic.hl7inspector.platform.ui.components.MyBaseDialog;
 import de.elomagic.hl7inspector.platform.ui.themes.IconThemeManager;
 import de.elomagic.hl7inspector.platform.utils.LocaleTool;
+import de.elomagic.hl7inspector.platform.utils.PlatformTool;
 import de.elomagic.hl7inspector.shared.configuration.ImportOptions;
 import de.elomagic.hl7inspector.shared.configuration.SharedConfiguration;
 import de.elomagic.hl7inspector.shared.hl7.model.Message;
+import de.elomagic.hl7inspector.shared.io.MessageFileIO;
 import de.elomagic.hl7inspector.shared.ui.CharacterMonitorTabPanel;
 
 import org.apache.logging.log4j.LogManager;
@@ -46,8 +46,9 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.stereotype.Component;
 
-import javax.annotation.PostConstruct;
+import jakarta.annotation.PostConstruct;
 import javax.swing.JButton;
+import javax.swing.JDialog;
 import javax.swing.JLabel;
 import javax.swing.JPanel;
 import javax.swing.JProgressBar;
@@ -59,12 +60,19 @@ import java.awt.FlowLayout;
 import java.awt.Font;
 import java.io.BufferedInputStream;
 import java.io.InputStream;
+import java.lang.reflect.InvocationTargetException;
 import java.nio.charset.Charset;
+import java.nio.file.Path;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.UUID;
 
 @Component
-public class ReaderProgressDialog extends WebDialog<ReaderProgressDialog> implements MessageImportListener {
+public class ReaderProgressDialog extends JDialog implements MessageImportListener {
 
     private static final Logger LOGGER = LogManager.getLogger(ReaderProgressDialog.class);
+    private static final int UI_BATCH_SIZE = 32;
+    private static final int TRACE_EVERY_N_MESSAGES = 50;
 
     private final JLabel lblSource = new JLabel();
     private final JLabel lblSize = new JLabel("?");
@@ -75,8 +83,11 @@ public class ReaderProgressDialog extends WebDialog<ReaderProgressDialog> implem
     private final JButton btAbort = new JButton(LocaleTool.get("abort"));
 
     private final transient BeanFactory beanFactory;
+    private final List<Message> pendingMessages = new ArrayList<>(UI_BATCH_SIZE);
     private transient Message firstMessage;
+    private transient MessageImportThread importThread;
     private int messagesAppended;
+    private int messagesSeen;
     private boolean userAbort = false;
 
 
@@ -154,24 +165,36 @@ public class ReaderProgressDialog extends WebDialog<ReaderProgressDialog> implem
 
     public void importStarted(MessageImportEvent event) {
         messagesAppended = 0;
+        messagesSeen = 0;
+        firstMessage = null;
+        userAbort = false;
+        pendingMessages.clear();
+        importThread = event.getSource();
     }
 
     public void importDone(MessageImportEvent event) {
-        SwingUtilities.invokeLater(() -> setVisible(false));
+        ImportOptions options = event.getSource().getOptions();
+        flushPendingMessages(options, event.getBytesRead());
 
-        int index = firstMessage == null ? -1 : messageListModel.indexOf(firstMessage);
-        if ( index != -1) {
-            messageListPanel.getSelectionModel().setSelectionInterval(index, index);
-        }
+        // Selection and dialog close must run on the EDT; the import thread must not touch Swing models.
+        SwingUtilities.invokeLater(() -> {
+            setVisible(false);
 
-        inputTrace.addLine(LocaleTool.get("import_done"));
-        if(!event.getSource().isAlive() && userAbort) {
-            SimpleDialog.info(LocaleTool.get("import_abort_by_user"));
-        }
+            int index = firstMessage == null ? -1 : messageListModel.indexOf(firstMessage);
+            if (index != -1) {
+                messageListPanel.getSelectionModel().setSelectionInterval(index, index);
+            }
+
+            inputTrace.addLine(LocaleTool.get("import_done"));
+            if (!event.getSource().isAlive() && userAbort) {
+                SimpleDialog.info(LocaleTool.get("import_abort_by_user"));
+            }
+        });
     }
 
     @Override
     public void bytesRead(byte[] data, Charset encoding) {
+        // Format-detection / framed-parser traces only; keep these, HighlighterPanel caps large payloads.
         inputTrace.addBytes(data, encoding);
     }
 
@@ -183,34 +206,87 @@ public class ReaderProgressDialog extends WebDialog<ReaderProgressDialog> implem
             event.getSource().requestTermination();
         }
 
-        inputTrace.addLine(LocaleTool.get("catch_message"));
+        messagesSeen++;
+        // Avoid flooding the character monitor (HTML rebuild) on every message — that made imports
+        // progressively slower past a few hundred messages.
+        if (messagesSeen == 1 || messagesSeen % TRACE_EVERY_N_MESSAGES == 0) {
+            inputTrace.addLine(LocaleTool.get("catch_message") + " #" + messagesSeen);
+        }
         long bytesRead = event.getBytesRead();
 
-        if(hasToFilter(event.getMessage(), event.getSource().getOptions())) {
+        if (hasToFilter(event.getMessage(), event.getSource().getOptions())) {
             inputTrace.addLine(LocaleTool.get("ignore_message_filter_active"));
-        } else {
-            Message message = event.getMessage();
+            updateProgressLabels(options, bytesRead);
+            return;
+        }
 
-            // Have to decouple otherwise strange painting issues can occur ???
-            messageListModel.add(message);
+        Message message = event.getMessage();
 
-            firstMessage = firstMessage == null ? message : firstMessage;
+        // Write temp files on the import thread (can be large CDA payloads). Doing this inside
+        // MessageListPanel's MessagesAddedEvent while mutating the ListModel off the EDT left the
+        // JList visually empty after import even though model.size() stayed correct.
+        persistInMemoryMessage(message);
 
-            if(messageListModel.size() < SharedConfiguration.getInstance().getOpenFilesMaximum()) {
-                messagesAppended++;
-            } else if(!options.isReadBottom()) {
-                event.getSource().requestTermination();
-            }
-
-            if(options.isValidate()) {
-                try {
-                    beanFactory.getBean(ValidatorService.class).validate(message);
-                } catch(Exception ee) {
-                    LOGGER.error(ee.getMessage(), ee);
-                }
+        if (options.isValidate()) {
+            try {
+                beanFactory.getBean(ValidatorService.class).validate(message);
+            } catch (Exception ee) {
+                LOGGER.error(ee.getMessage(), ee);
             }
         }
 
+        pendingMessages.add(message);
+        if (pendingMessages.size() >= UI_BATCH_SIZE) {
+            flushPendingMessages(options, bytesRead);
+        } else {
+            updateProgressLabels(options, bytesRead);
+        }
+    }
+
+    private void flushPendingMessages(@NotNull ImportOptions options, long bytesRead) {
+        if (pendingMessages.isEmpty()) {
+            return;
+        }
+
+        List<Message> batch = new ArrayList<>(pendingMessages);
+        pendingMessages.clear();
+        int maxOpen = SharedConfiguration.getInstance().getOpenFilesMaximum();
+
+        try {
+            SwingUtilities.invokeAndWait(() -> {
+                int room = Math.max(0, maxOpen - messageListModel.size());
+                List<Message> accepted = room >= batch.size() ? batch : batch.subList(0, room);
+                if (!accepted.isEmpty()) {
+                    messageListModel.addAll(accepted);
+                    if (firstMessage == null) {
+                        firstMessage = accepted.get(0);
+                    }
+                    messagesAppended += accepted.size();
+                }
+
+                lblSource.setText(options.getSourceDescription());
+                lblSize.setText(Long.toString(options.getFileSize()));
+                lblBytes.setText(Long.toString(bytesRead));
+                lblMessages.setText(Integer.toString(messagesAppended));
+                bar.setValue(messagesAppended);
+            });
+        } catch (InterruptedException ex) {
+            Thread.currentThread().interrupt();
+            LOGGER.error(ex.getMessage(), ex);
+        } catch (InvocationTargetException ex) {
+            LOGGER.error(ex.getMessage(), ex);
+        }
+
+        if (!options.isReadBottom() && messageListModel.size() >= maxOpen && importThread != null) {
+            importThread.requestTermination();
+        }
+    }
+
+    private void updateProgressLabels(@NotNull ImportOptions options, long bytesRead) {
+        // Throttle label updates to reduce EDT pressure between batches.
+        if (messagesSeen % UI_BATCH_SIZE != 0) {
+            return;
+        }
         SwingUtilities.invokeLater(() -> {
             lblSource.setText(options.getSourceDescription());
             lblSize.setText(Long.toString(options.getFileSize()));
@@ -218,6 +294,18 @@ public class ReaderProgressDialog extends WebDialog<ReaderProgressDialog> implem
             lblMessages.setText(Integer.toString(messagesAppended));
             bar.setValue(messagesAppended);
         });
+    }
+
+    private void persistInMemoryMessage(@NotNull Message message) {
+        try {
+            if (message.getMeta().isInMemory() && !message.getMeta().isFileExists()) {
+                Path file = PlatformTool.getInMemoryFolder().resolve(UUID.randomUUID() + ".hl7");
+                message.getMeta().setFile(file);
+                MessageFileIO.writeMessage(message, file);
+            }
+        } catch (Exception ex) {
+            LOGGER.error(ex.getMessage(), ex);
+        }
     }
 
     public void startImport(@NotNull InputStream in, @NotNull ImportOptions options) {

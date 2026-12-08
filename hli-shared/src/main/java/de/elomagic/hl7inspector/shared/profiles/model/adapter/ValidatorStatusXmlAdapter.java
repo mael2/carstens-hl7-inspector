@@ -22,7 +22,7 @@ package de.elomagic.hl7inspector.shared.profiles.model.adapter;
 
 import de.elomagic.hl7inspector.shared.profiles.model.ValidateStatus;
 
-import javax.xml.bind.annotation.adapters.XmlAdapter;
+import jakarta.xml.bind.annotation.adapters.XmlAdapter;
 
 public class ValidatorStatusXmlAdapter extends XmlAdapter<Integer, ValidateStatus> {
 

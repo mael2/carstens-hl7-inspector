@@ -20,9 +20,6 @@
  */
 package de.elomagic.hl7inspector.shared.ui;
 
-import com.alee.laf.scroll.WebScrollPane;
-import com.alee.managers.style.StyleId;
-
 import de.elomagic.hl7inspector.platform.events.EventMessengerProcessor;
 import de.elomagic.hl7inspector.platform.ui.DragAndDropService;
 import de.elomagic.hl7inspector.platform.ui.FontUtils;
@@ -69,7 +66,7 @@ import org.springframework.context.annotation.Scope;
 import org.springframework.context.event.EventListener;
 import org.springframework.stereotype.Component;
 
-import javax.annotation.PostConstruct;
+import jakarta.annotation.PostConstruct;
 import javax.swing.AbstractButton;
 import javax.swing.Action;
 import javax.swing.ActionMap;
@@ -78,6 +75,7 @@ import javax.swing.InputMap;
 import javax.swing.JComponent;
 import javax.swing.JMenuItem;
 import javax.swing.JPopupMenu;
+import javax.swing.JScrollPane;
 import javax.swing.KeyStroke;
 import javax.swing.event.DocumentListener;
 import javax.swing.text.BadLocationException;
@@ -92,7 +90,7 @@ import java.util.stream.Collectors;
 
 @Component("BasicMessageEditor")
 @Scope("prototype")
-public abstract class AbstractMessageEditor extends WebScrollPane implements RefreshUIFacade, CutCopyPasteFacade, UndoRedoFacade, DocumentFindMethods {
+public abstract class AbstractMessageEditor extends JScrollPane implements RefreshUIFacade, CutCopyPasteFacade, UndoRedoFacade, DocumentFindMethods {
 
     private static final Logger LOGGER = LogManager.getLogger(AbstractMessageEditor.class);
 
@@ -116,7 +114,9 @@ public abstract class AbstractMessageEditor extends WebScrollPane implements Ref
     private int suppressSetMessage = 0;
 
     protected @Autowired AbstractMessageEditor(BeanFactory beanFactory, EventMessengerProcessor eventMessengerProcessor, DragAndDropService dragAndDropService) {
-        super(StyleId.scrollpaneTransparent);
+        super();
+        setOpaque(false);
+        getViewport().setOpaque(false);
         this.beanFactory = beanFactory;
         this.eventMessengerProcessor = eventMessengerProcessor;
         this.dragAndDropService = dragAndDropService;

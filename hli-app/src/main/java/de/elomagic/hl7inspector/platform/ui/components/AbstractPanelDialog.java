@@ -27,7 +27,7 @@ import de.elomagic.hl7inspector.platform.ui.bindings.FormDialog;
 import org.jetbrains.annotations.NotNull;
 import org.springframework.beans.factory.BeanFactory;
 
-import javax.annotation.PostConstruct;
+import jakarta.annotation.PostConstruct;
 import java.awt.BorderLayout;
 import java.awt.Dimension;
 import java.util.ArrayList;

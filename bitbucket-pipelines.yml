@@ -4,7 +4,7 @@
 # You can specify a custom docker image from Docker Hub as your build environment.
 #image: maven:3.6.3-amazoncorretto-8 # https://confluence.atlassian.com/bitbucket/use-docker-images-as-build-environments-792298897.html
 #image: atlassian/default-image:2
-image: maven:3.6.3-jdk-11
+image: maven:3.9-amazoncorretto-21
 
 clone:
   depth: full
@@ -59,18 +59,18 @@ pipelines:
           script:
             - version=`cat hli-app/target/classes/version.number`
             - target=$CDN_USER@$CDN_HOSTNAME:$CDN_PATH/snapshot/v$version/
-            - cp "./hli-app/target/HL7 Inspector ${version}-x64 Setup.exe" "./hli-app/target/HL7 Inspector LATEST-SNAPSHOT-x64 Setup.exe"
+            - cp "./hli-app/target/Carstens HL7 Inspector ${version}-x64 Setup.exe" "./hli-app/target/Carstens HL7 Inspector LATEST-SNAPSHOT-x64 Setup.exe"
             - echo Calculate and upload SHA256 hash
-            - sha256sum -b "hli-app/target/HL7 Inspector ${version}-x64 Setup.exe" | awk '{ print $1 }' > "hli-app/target/HL7 Inspector ${version}-x64 Setup.sha256"
+            - sha256sum -b "hli-app/target/Carstens HL7 Inspector ${version}-x64 Setup.exe" | awk '{ print $1 }' > "hli-app/target/Carstens HL7 Inspector ${version}-x64 Setup.sha256"
             - ls -l ./hli-app/target
             - echo Upload snapshot binaries version $version to hl7inspector.com
             - ssh $CDN_USER@$CDN_HOSTNAME "mkdir -p $CDN_PATH/snapshot/v$version"
             - scp "./hli-app/target/hl7inspector-$version-javaless.zip" $target
             - scp "./hli-app/target/hl7inspector-$version-linux-x64.tar.gz" $target
             - scp "./hli-app/target/hl7inspector-$version-windows-portable.zip" $target
-            - scp "./hli-app/target/HL7 Inspector $version (MacOS-x64).zip" $target
-            - scp "./hli-app/target/HL7 Inspector $version-x64 Setup.exe" $target
-            - scp "./hli-app/target/HL7 Inspector $version-x64 Setup.sha256" $target
+            - scp "./hli-app/target/Carsten's HL7 Inspector $version (MacOS-x64).zip" $target
+            - scp "./hli-app/target/Carstens HL7 Inspector $version-x64 Setup.exe" $target
+            - scp "./hli-app/target/Carstens HL7 Inspector $version-x64 Setup.sha256" $target
             - echo Update manifest on Bitbucket $url
             - url=https://api.bitbucket.org/2.0/repositories/crambow/hl7inspector/downloads
             - curl -s -u $BB_TOKEN -X POST $url -F files=@"hli-app/target/manifest-snapshot.json"
@@ -137,16 +137,16 @@ pipelines:
             - version=`cat hli-app/target/classes/version.number`
             - target=$CDN_USER@$CDN_HOSTNAME:$CDN_PATH/stable/v$version/
             - echo Calculate and upload SHA256 hash
-            - sha256sum -b "hli-app/target/HL7 Inspector $version-x64 Setup.exe" | awk '{ print $1 }' > "hli-app/target/HL7 Inspector ${version}-x64 Setup.sha256"
+            - sha256sum -b "hli-app/target/Carstens HL7 Inspector $version-x64 Setup.exe" | awk '{ print $1 }' > "hli-app/target/Carstens HL7 Inspector ${version}-x64 Setup.sha256"
             - ls -l ./hli-app/target
             - echo Upload binaries $version to hl7inspector.com
             - ssh $CDN_USER@$CDN_HOSTNAME "mkdir -p $CDN_PATH/stable/v$version"
             - scp "./hli-app/target/hl7inspector-$version-javaless.zip" $target
             - scp "./hli-app/target/hl7inspector-$version-linux-x64.tar.gz" $target
             - scp "./hli-app/target/hl7inspector-$version-windows-portable.zip" $target
-            - scp "./hli-app/target/HL7 Inspector $version (MacOS-x64).zip" $target
-            - scp "./hli-app/target/HL7 Inspector $version-x64 Setup.exe" $target
-            - scp "./hli-app/target/HL7 Inspector $version-x64 Setup.sha256" $target
+            - scp "./hli-app/target/Carsten's HL7 Inspector $version (MacOS-x64).zip" $target
+            - scp "./hli-app/target/Carstens HL7 Inspector $version-x64 Setup.exe" $target
+            - scp "./hli-app/target/Carstens HL7 Inspector $version-x64 Setup.sha256" $target
             - echo Uploading released binaries $version to Bitbucket $url
             - url=https://api.bitbucket.org/2.0/repositories/crambow/hl7inspector/downloads
             - curl -s -u $BB_TOKEN -X POST $url -F files=@"hli-app/target/manifest.json"

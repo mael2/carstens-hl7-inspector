@@ -69,38 +69,32 @@ public abstract class Hl7Object<N extends Hl7Object> implements HL7TreeNode<N>, 
         try {
             StringBuilder subText = new StringBuilder();
             int p = 0;
+            // Cache once: previous code called text.startsWith("MSH"+getDelimiters()) on EVERY
+            // character, which allocated a new prefix string per char and dominated CDA parse time.
+            final String mshPrefix = "MSH" + delimiters.getDelimiters();
+            final boolean startsWithMsh = text.startsWith(mshPrefix);
+            final char escapeChar = Delimiters.DEFAULT_ESCAPE_CHAR;
+            final char subDelimiter = getSubDelimiter();
+            final int textLen = text.length();
 
-            while(p < text.length()) {
+            while(p < textLen) {
                 char c = text.charAt(p);
 
-                if(!(text.startsWith("MSH" + delimiters.getDelimiters()) && (p == 6)) && (c == Delimiters.DEFAULT_ESCAPE_CHAR)) {
+                if(!(startsWithMsh && (p == 6)) && (c == escapeChar)) {
                     // Wenn Escapezeichen kommt dann nächstes Zeichen nicht interpretieren
-//                    subText = subText.append(c);
-//                    p++;
-//                    if (text.length() > p) {
-//                        subText = subText.append(c);
-//                    }
-
-                    // Wenn Escapezeichen kommt dann nächstes Zeichen nicht interpretieren
-
                     do {
                         subText.append(c);
                         p++;
 
-                        if(text.length() > p) {
+                        if(textLen > p) {
                             c = text.charAt(p);
                         }
-                    } while((text.length() > p) && (c != Delimiters.DEFAULT_ESCAPE_CHAR));
-                    if(c == Delimiters.DEFAULT_ESCAPE_CHAR) {
+                    } while((textLen > p) && (c != escapeChar));
+                    if(c == escapeChar) {
                         subText.append(c);
                     }
                 } else {
-                    if(c == getSubDelimiter()) {
-                        // Wenn neues Feld dann altes in Array sichern
-//            add(subText, not ((subText = (COMPONENT_CHAR + REPEATION_CHAR + ESCAPE_CHAR + SUBCOMPONENT_CHAR)) and (p == 9) and (copy(text, 1, 3) = 'MSH')));
-
-//                        if (subText.eq)
-
+                    if(c == subDelimiter) {
                         if((c == Delimiters.DEFAULT_FIELD) && subText.toString().equals("MSH") && objList.isEmpty()) {
                             add("MSH");
                             add("" + Delimiters.DEFAULT_FIELD);
@@ -110,7 +104,7 @@ public abstract class Hl7Object<N extends Hl7Object> implements HL7TreeNode<N>, 
                             add(subText.toString());
                         }
 
-                        subText = new StringBuilder();
+                        subText.setLength(0);
                     } else {
                         subText.append(c);
                     }

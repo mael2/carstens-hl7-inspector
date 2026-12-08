@@ -33,6 +33,7 @@ import org.jetbrains.annotations.Nullable;
 
 import java.awt.Font;
 import java.awt.Rectangle;
+import java.net.URI;
 import java.net.URL;
 import java.nio.charset.Charset;
 import java.nio.charset.StandardCharsets;
@@ -267,7 +268,7 @@ public final class SharedConfiguration {
     }
 
     public int getOpenFilesMaximum() {
-        return configuration.getProperty(AppConfigurationKey.APP_FILES_MAX_OPEN, Integer.class, 1000);
+        return configuration.getProperty(AppConfigurationKey.APP_FILES_MAX_OPEN, Integer.class, 10000);
     }
 
     public void setOpenFilesMaximum(int size) {
@@ -284,7 +285,7 @@ public final class SharedConfiguration {
 
         return values.stream()
                 .map(v -> { try {
-                    return new URL(v);
+                    return URI.create(v).toURL();
                 } catch (Exception ex) {
                     throw new RuntimeException(ex.getMessage(), ex);
                 }}).collect(Collectors.toList());

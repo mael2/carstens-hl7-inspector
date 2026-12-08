@@ -20,8 +20,6 @@
  */
 package de.elomagic.hl7inspector.platform.utils.formatter;
 
-import com.alee.extended.overlay.WebOverlay;
-
 import org.jetbrains.annotations.NotNull;
 
 import java.text.DateFormat;
@@ -31,8 +29,8 @@ public class DateOverlayFormatter extends AbstractOverlayFormatter {
 
     private final DateFormat dateFormat;
 
-    public DateOverlayFormatter(@NotNull WebOverlay overlay, @NotNull DateFormat dateFormat) {
-        super(overlay);
+    public DateOverlayFormatter(@NotNull DateFormat dateFormat) {
+        super();
 
         this.dateFormat = dateFormat;
     }

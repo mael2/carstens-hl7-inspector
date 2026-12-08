@@ -20,10 +20,9 @@
  */
 package de.elomagic.hl7inspector.tools.generator.tabs;
 
-import com.alee.extended.tab.DocumentData;
-import com.alee.extended.tab.WebDocumentPane;
-
 import de.elomagic.hl7inspector.platform.ui.components.AbstractToolTabDocumentPanel;
+import de.elomagic.hl7inspector.platform.ui.components.DocumentData;
+import de.elomagic.hl7inspector.platform.ui.components.DocumentTabPane;
 import de.elomagic.hl7inspector.platform.utils.LocaleTool;
 
 import org.jetbrains.annotations.NotNull;
@@ -32,14 +31,14 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.event.EventListener;
 import org.springframework.stereotype.Component;
 
-import javax.annotation.PostConstruct;
+import jakarta.annotation.PostConstruct;
 import javax.swing.ImageIcon;
 import java.awt.BorderLayout;
 
 @Component
 public class GeneratorToolTabPanel extends AbstractToolTabDocumentPanel {
 
-    private final WebDocumentPane<DocumentData<?>> documentContainer;
+    private final DocumentTabPane<DocumentData<?>> documentContainer;
     private final LogTabPanel logTabPanel;
     private final PreviewTabPanel previewTabPanel;
 
@@ -48,7 +47,7 @@ public class GeneratorToolTabPanel extends AbstractToolTabDocumentPanel {
         this.logTabPanel = logTabPanel;
         this.previewTabPanel = previewTabPanel;
 
-        documentContainer =  new WebDocumentPane<>();
+        documentContainer = new DocumentTabPane<>();
     }
 
     @Override

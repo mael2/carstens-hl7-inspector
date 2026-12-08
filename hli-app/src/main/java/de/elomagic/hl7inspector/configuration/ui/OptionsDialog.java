@@ -20,21 +20,13 @@
  */
 package de.elomagic.hl7inspector.configuration.ui;
 
-import com.alee.laf.scroll.WebScrollPane;
-import com.alee.laf.tree.TreeCellArea;
-import com.alee.laf.tree.TreeNodeParameters;
-import com.alee.laf.tree.TreeToolTipProvider;
-import com.alee.laf.tree.WebTree;
-import com.alee.laf.tree.WebTreeCellRenderer;
-import com.alee.laf.tree.WebTreeModel;
-import com.alee.laf.tree.WebTreeNode;
+import com.formdev.flatlaf.FlatClientProperties;
 
 import de.elomagic.hl7inspector.platform.configuration.Configuration;
 import de.elomagic.hl7inspector.platform.ui.SimpleDialog;
 import de.elomagic.hl7inspector.platform.ui.bindings.FormDialog;
 import de.elomagic.hl7inspector.platform.ui.components.AbstractBannerPanel;
 import de.elomagic.hl7inspector.platform.ui.themes.IconThemeManager;
-import de.elomagic.hl7inspector.platform.ui.themes.SkinExtensionStyles;
 import de.elomagic.hl7inspector.platform.utils.LocaleTool;
 import de.elomagic.hl7inspector.shared.desktop.SettingsUIDescriptor;
 
@@ -46,11 +38,18 @@ import org.springframework.context.annotation.Scope;
 import org.springframework.context.event.EventListener;
 import org.springframework.stereotype.Component;
 
-import javax.annotation.PostConstruct;
-import javax.swing.Icon;
+import jakarta.annotation.PostConstruct;
+import javax.swing.JScrollPane;
 import javax.swing.JTree;
+import javax.swing.ToolTipManager;
+import javax.swing.tree.DefaultMutableTreeNode;
+import javax.swing.tree.DefaultTreeCellRenderer;
+import javax.swing.tree.DefaultTreeModel;
+import javax.swing.tree.TreePath;
+import javax.swing.tree.TreeSelectionModel;
 import java.awt.BorderLayout;
 import java.awt.Dimension;
+import java.awt.event.MouseEvent;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -64,19 +63,27 @@ public class OptionsDialog extends FormDialog<Configuration> {
     private final transient BeanFactory beanFactory;
     private final transient ListableBeanFactory listableBeanFactory;
 
-    private final Map<Class<? extends AbstractBannerPanel<Configuration>>, WebTreeNode<?, AbstractBannerPanel<Configuration>>> classNodesMap = new HashMap<>();
+    private final Map<Class<? extends AbstractBannerPanel<Configuration>>, DefaultMutableTreeNode> classNodesMap = new HashMap<>();
 
-    private WebTree<WebTreeNode<?, AbstractBannerPanel<Configuration>>> tree;
+    private JTree tree;
     protected AbstractBannerPanel<Configuration> selectedPanel = null;
 
-    static class GenericWebTreeCellRenderer extends WebTreeCellRenderer<WebTreeNode<?, AbstractBannerPanel<?>>, WebTree<WebTreeNode<?, AbstractBannerPanel<Configuration>>>, TreeNodeParameters<WebTreeNode<?, AbstractBannerPanel<?>>, WebTree<WebTreeNode<?, AbstractBannerPanel<Configuration>>>> > {
+    static class GenericTreeCellRenderer extends DefaultTreeCellRenderer {
         @Override
-        protected Icon iconForValue(TreeNodeParameters p) {
-            if (p.isLeaf()) {
-                return IconThemeManager.getImageIcon("clear.png");
+        public java.awt.Component getTreeCellRendererComponent(JTree tree, Object value, boolean sel, boolean expanded, boolean leaf, int row, boolean hasFocus) {
+            super.getTreeCellRendererComponent(tree, value, sel, expanded, leaf, row, hasFocus);
+
+            if (value instanceof DefaultMutableTreeNode node && node.getUserObject() instanceof AbstractBannerPanel<?> panel) {
+                setText(panel.getTitle());
             }
 
-            return IconThemeManager.getImageIcon(p.isExpanded() ? "node-open.png" : "node-close.png");
+            if (leaf) {
+                setIcon(IconThemeManager.getImageIcon("clear.png"));
+            } else {
+                setIcon(IconThemeManager.getImageIcon(expanded ? "node-open.png" : "node-close.png"));
+            }
+
+            return this;
         }
     }
 
@@ -91,37 +98,56 @@ public class OptionsDialog extends FormDialog<Configuration> {
     public void initUI() {
         getBanner().setVisible(false);
 
-        tree = new WebTree<>(SkinExtensionStyles.treeStyleLineNone);
-        tree.setRootVisible(false);
-        tree.setModel(createModel());
-        tree.setCellRenderer(new GenericWebTreeCellRenderer());
-        tree.addTreeSelectionListener(e -> select(tree.getNodeForPath(e.getNewLeadSelectionPath()).getUserObject()));
-        tree.setToolTipProvider(new TreeToolTipProvider<>() {
+        tree = new JTree(createModel()) {
             @Override
-            protected String getToolTipText(JTree component, TreeCellArea<WebTreeNode<?, AbstractBannerPanel<Configuration>>, JTree> area) {
-                return area.getValue(tree).getUserObject().getDescription();
+            public String getToolTipText(MouseEvent event) {
+                TreePath path = getPathForLocation(event.getX(), event.getY());
+                if (path != null && path.getLastPathComponent() instanceof DefaultMutableTreeNode node
+                        && node.getUserObject() instanceof AbstractBannerPanel<?> panel) {
+                    return panel.getDescription();
+                }
+                return null;
+            }
+        };
+        ToolTipManager.sharedInstance().registerComponent(tree);
+        tree.putClientProperty(FlatClientProperties.STYLE, "showCellFocusIndicator:false");
+        tree.setRootVisible(false);
+        tree.setShowsRootHandles(true);
+        tree.setCellRenderer(new GenericTreeCellRenderer());
+        tree.getSelectionModel().setSelectionMode(TreeSelectionModel.SINGLE_TREE_SELECTION);
+        tree.addTreeSelectionListener(e -> {
+            TreePath path = e.getNewLeadSelectionPath();
+            if (path != null && path.getLastPathComponent() instanceof DefaultMutableTreeNode node) {
+                AbstractBannerPanel<Configuration> panel = getPanel(node);
+                if (panel != null) {
+                    select(panel);
+                }
             }
         });
-        tree.expandAll();
-        tree.selectFirstVisibleLeafNode();
+        for (int i = 0; i < tree.getRowCount(); i++) {
+            tree.expandRow(i);
+        }
+        if (tree.getRowCount() > 0) {
+            tree.setSelectionRow(0);
+        }
 
-        WebScrollPane scrollPane = new WebScrollPane(tree);
+        JScrollPane scrollPane = new JScrollPane(tree);
         scrollPane.setPreferredSize(new Dimension(200, 10));
 
         getContentPane().add(scrollPane, BorderLayout.WEST);
 
 
-        setSize(1024, 600);
+        packToSize(1024, 600);
         center(getOwner());
     }
 
-    private WebTreeModel<WebTreeNode<?, ? extends AbstractBannerPanel<Configuration>>> createModel() {
-        WebTreeNode<?, ? extends AbstractBannerPanel<Configuration>> root = new WebTreeNode<>(null);
+    private DefaultTreeModel createModel() {
+        DefaultMutableTreeNode root = new DefaultMutableTreeNode(null);
         for(Class<? extends AbstractBannerPanel<Configuration>> clazz : getPanelClasses()) {
             addNode(root, clazz);
         }
 
-        WebTreeNode<?, ? extends AbstractBannerPanel<Configuration>> toolsNode = classNodesMap.get(ToolsSummaryPanel.class);
+        DefaultMutableTreeNode toolsNode = classNodesMap.get(ToolsSummaryPanel.class);
         listableBeanFactory
                 .getBeansOfType(SettingsUIDescriptor.class)
                 .values()
@@ -131,21 +157,29 @@ public class OptionsDialog extends FormDialog<Configuration> {
                 .map(SettingsUIDescriptor::getComponentClass)
                 .forEach(c -> addNode(toolsNode, c));
 
-        return new WebTreeModel<>(root);
+        return new DefaultTreeModel(root);
     }
 
-    private void addNode(WebTreeNode<?, ?> root, Class<? extends AbstractBannerPanel<Configuration>> clazz) {
+    private void addNode(DefaultMutableTreeNode root, Class<? extends AbstractBannerPanel<Configuration>> clazz) {
         AbstractBannerPanel<Configuration> p = beanFactory.getBean(clazz);
 
-        WebTreeNode<?, AbstractBannerPanel<Configuration>> node = new WebTreeNode<>(p);
+        DefaultMutableTreeNode node = new DefaultMutableTreeNode(p);
         root.add(node);
 
         classNodesMap.put(clazz, node);
     }
 
+    @SuppressWarnings("unchecked")
+    private AbstractBannerPanel<Configuration> getPanel(DefaultMutableTreeNode node) {
+        return node == null ? null : (AbstractBannerPanel<Configuration>) node.getUserObject();
+    }
+
     @EventListener
     public void handleSelectSettingEvent(SelectSettingEvent event) {
-        select(classNodesMap.get(event.getSettingPanelClass()).getUserObject());
+        AbstractBannerPanel<Configuration> panel = getPanel(classNodesMap.get(event.getSettingPanelClass()));
+        if (panel != null) {
+            select(panel);
+        }
     }
 
     private void select(AbstractBannerPanel<Configuration> optionPanel) {
@@ -159,7 +193,10 @@ public class OptionsDialog extends FormDialog<Configuration> {
             selectedPanel = optionPanel;
 
             getContentPane().add(selectedPanel, BorderLayout.CENTER);
-            tree.setSelectedNode(classNodesMap.get(selectedPanel.getClass()));
+            DefaultMutableTreeNode node = classNodesMap.get(selectedPanel.getClass());
+            if (node != null) {
+                tree.setSelectionPath(new TreePath(node.getPath()));
+            }
 
             selectedPanel.revalidate();
             selectedPanel.repaint();
@@ -189,10 +226,10 @@ public class OptionsDialog extends FormDialog<Configuration> {
     }
 
     public void bindBean(@NotNull Configuration bean) {
-        classNodesMap.values().forEach(n -> n.getUserObject().bindBean(bean));
+        classNodesMap.values().forEach(n -> getPanel(n).bindBean(bean));
     }
 
     public void commit() {
-        classNodesMap.values().forEach(n -> n.getUserObject().commit());
+        classNodesMap.values().forEach(n -> getPanel(n).commit());
     }
 }

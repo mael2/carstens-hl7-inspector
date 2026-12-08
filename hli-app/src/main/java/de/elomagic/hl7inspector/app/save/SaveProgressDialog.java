@@ -20,8 +20,6 @@
  */
 package de.elomagic.hl7inspector.app.save;
 
-import com.alee.laf.window.WebDialog;
-
 import de.elomagic.hl7inspector.app.MessageWriterBean;
 import de.elomagic.hl7inspector.shared.hl7.model.Message;
 import de.elomagic.hl7inspector.platform.ui.FormBuilder;
@@ -40,11 +38,11 @@ import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
 import java.nio.file.Path;
 import java.util.List;
-import javax.annotation.PostConstruct;
+import jakarta.annotation.PostConstruct;
 import javax.swing.*;
 
 @Component
-public class SaveProgressDialog extends WebDialog<SaveProgressDialog> implements MessageFileWriterListener, ActionListener {
+public class SaveProgressDialog extends JDialog implements MessageFileWriterListener, ActionListener {
 
     private final JLabel lblDest = new JLabel();
     private final JLabel lblMessageIndex = new JLabel("0");

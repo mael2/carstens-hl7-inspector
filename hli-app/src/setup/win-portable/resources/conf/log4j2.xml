@@ -6,8 +6,8 @@
         </Console>
 
         <RollingFile name="MyFile"
-                     fileName="${sys:launch4j.exedir}\logs\HL7 Inspector.log"
-                     filePattern="${sys:launch4j.exedir}\logs\HL7 Inspector-%d{yyyy-MM-dd}-%i.log.zip">
+                     fileName="${sys:launch4j.exedir}\logs\Carsten's HL7 Inspector.log"
+                     filePattern="${sys:launch4j.exedir}\logs\Carsten's HL7 Inspector-%d{yyyy-MM-dd}-%i.log.zip">
             <!--<XMLLayout/>-->
             <PatternLayout pattern="%d{yyyy-MM-dd HH:mm:ss.SSS} [%t] %-5level %msg [%l]%n"/>
             <Policies>

@@ -20,8 +20,7 @@
  */
 package de.elomagic.hl7inspector.platform.ui.components;
 
-import com.alee.laf.list.WebList;
-import com.alee.managers.style.StyleId;
+import com.formdev.flatlaf.FlatClientProperties;
 
 import de.elomagic.hl7inspector.platform.ui.ListModel;
 
@@ -42,32 +41,34 @@ public class ButtonBar extends JScrollPane {
                 int index,
                 boolean isSelected,
                 boolean cellHasFocus) {
-            return (JToggleButton)value;
+            return (JToggleButton) value;
         }
     }
 
-    private final WebList list;
+    private final JList<JToggleButton> list;
     private final ListModel<JToggleButton> model = new ListModel<>();
 
     public ButtonBar() {
-        putClientProperty(StyleId.STYLE_PROPERTY, StyleId.scrollpaneTransparentHoveringExtending);
+        setBorder(BorderFactory.createEmptyBorder());
         setHorizontalScrollBarPolicy(HORIZONTAL_SCROLLBAR_NEVER);
 
-        list = new WebList();
-        list.putClientProperty(StyleId.STYLE_PROPERTY, StyleId.list);
-
+        list = new JList<>();
         list.setSelectionMode(ListSelectionModel.SINGLE_SELECTION);
         list.setCellRenderer(new ButtonBar.ButtonRenderer());
         list.setModel(model);
 
-        list.addListSelectionListener(e -> selectButton((JToggleButton)list.getSelectedValue()));
+        list.addListSelectionListener(e -> {
+            if (!e.getValueIsAdjusting() && list.getSelectedValue() != null) {
+                selectButton(list.getSelectedValue());
+            }
+        });
 
         setViewportView(list);
     }
 
     public void addItem(@NotNull String text, @Nullable String description, @NotNull Icon icon, @NotNull ActionListener listener) {
         JToggleButton button = new JToggleButton(text);
-        button.putClientProperty( StyleId.STYLE_PROPERTY, StyleId.togglebuttonIconHover);
+        button.putClientProperty(FlatClientProperties.BUTTON_TYPE, FlatClientProperties.BUTTON_TYPE_TOOLBAR_BUTTON);
         button.addActionListener(listener);
         button.setIcon(icon);
         button.setToolTipText(description == null ? text : description);

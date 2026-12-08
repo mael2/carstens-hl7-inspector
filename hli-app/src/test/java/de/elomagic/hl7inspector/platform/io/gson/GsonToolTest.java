@@ -14,6 +14,8 @@ import java.io.StringReader;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.Date;
+import java.util.Locale;
 
 class GsonToolTest {
 
@@ -59,6 +61,28 @@ class GsonToolTest {
 
         Assertions.assertEquals(ValidateStatus.OK, mapper.getInvalidFormat());
         Assertions.assertEquals(ValidateStatus.WARN, mapper.getMapConditional());
+    }
+
+    @Test
+    void readLegacyAndIsoDates() {
+        Locale previous = Locale.getDefault();
+        try {
+            Locale.setDefault(Locale.GERMANY);
+            Gson gson = GsonTool.createGsonInstance();
+
+            Date legacyJava11 = gson.fromJson("\"Dec 29, 1940, 1:27:27 PM\"", Date.class);
+            Date cldrJava21 = gson.fromJson("\"Dec 29, 1940, 1:27:27\u202fPM\"", Date.class);
+            Date offsetIso = gson.fromJson("\"2020-05-27T17:59:50+02:00\"", Date.class);
+
+            Assertions.assertNotNull(legacyJava11);
+            Assertions.assertEquals(legacyJava11, cldrJava21);
+            Assertions.assertNotNull(offsetIso);
+
+            String serialized = gson.toJson(legacyJava11);
+            Assertions.assertEquals(legacyJava11, gson.fromJson(serialized, Date.class));
+        } finally {
+            Locale.setDefault(previous);
+        }
     }
 
 }

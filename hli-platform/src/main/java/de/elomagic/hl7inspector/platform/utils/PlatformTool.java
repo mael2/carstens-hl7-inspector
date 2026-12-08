@@ -36,8 +36,10 @@ import java.net.URI;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
+import java.util.Comparator;
 import java.util.Set;
 import java.util.stream.Collectors;
+import java.util.stream.Stream;
 
 /**
  * Some platform tools to make it more OS independent.
@@ -147,6 +149,29 @@ public final class PlatformTool {
         return path;
     }
 
+    /**
+     * Deletes the temporary in-memory message folder under java.io.tmpdir/hl7inspector/inmemory.
+     * Fault-tolerant: missing paths, locked files and permission errors are logged and ignored.
+     */
+    public static void clearInMemoryFolderQuietly() {
+        Path path = Paths.get(System.getProperty("java.io.tmpdir")).resolve("hl7inspector").resolve("inmemory");
+        if (!Files.isDirectory(path)) {
+            return;
+        }
+
+        try (Stream<Path> walk = Files.walk(path)) {
+            walk.sorted(Comparator.reverseOrder()).forEach(p -> {
+                try {
+                    Files.deleteIfExists(p);
+                } catch (Exception ex) {
+                    LOGGER.debug("Unable to delete temporary in-memory path '{}': {}", p, ex.getMessage());
+                }
+            });
+        } catch (Exception ex) {
+            LOGGER.warn("Unable to clear temporary in-memory folder '{}': {}", path, ex.getMessage());
+        }
+    }
+
     @NotNull
     public static Path getHL7DocumentFolder() {
 
@@ -154,7 +179,7 @@ public final class PlatformTool {
 
         if (isWindowsOS()) {
             try {
-                Process p = Runtime.getRuntime().exec("reg query \"HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Shell Folders\" /v personal");
+                Process p = new ProcessBuilder("reg", "query", "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Shell Folders", "/v", "personal").start();
                 p.waitFor();
 
                 try (InputStream in = p.getInputStream()) {
@@ -170,9 +195,18 @@ public final class PlatformTool {
             path = path.resolve("Documents");
         }
 
-        path = path.resolve("HL7 Inspector");
-        if (!Files.exists(path)) {
-            LOGGER.info("Folder '{}' doesn't exist. Return parent folder.", path);
+        // Installer uses a filesystem-safe name without apostrophe; UI name keeps it.
+        Path branded = path.resolve("Carsten's HL7 Inspector");
+        Path brandedFs = path.resolve("Carstens HL7 Inspector");
+        Path legacy = path.resolve("HL7 Inspector");
+        if (Files.exists(branded)) {
+            path = branded;
+        } else if (Files.exists(brandedFs)) {
+            path = brandedFs;
+        } else if (Files.exists(legacy)) {
+            path = legacy;
+        } else {
+            LOGGER.info("Folder '{}' doesn't exist. Return parent folder.", branded);
             path = path.getParent();
         }
 

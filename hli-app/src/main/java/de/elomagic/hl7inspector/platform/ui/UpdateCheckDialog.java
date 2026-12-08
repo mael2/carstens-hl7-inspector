@@ -20,11 +20,8 @@
  */
 package de.elomagic.hl7inspector.platform.ui;
 
-import com.alee.extended.link.UrlLinkAction;
-import com.alee.extended.link.WebLink;
-import com.alee.managers.style.StyleId;
-
 import de.elomagic.hl7inspector.platform.ApplicationProperties;
+import de.elomagic.hl7inspector.platform.ui.components.LinkLabel;
 import de.elomagic.hl7inspector.platform.ui.components.MyBaseDialog;
 import de.elomagic.hl7inspector.platform.updatecheck.CheckUpdateAvailabilityEvent;
 import de.elomagic.hl7inspector.platform.updatecheck.UpdateAvailabilityCheckedEvent;
@@ -34,7 +31,7 @@ import org.jetbrains.annotations.NotNull;
 import org.springframework.context.event.EventListener;
 import org.springframework.stereotype.Component;
 
-import javax.annotation.PostConstruct;
+import jakarta.annotation.PostConstruct;
 import javax.swing.JButton;
 import javax.swing.JLabel;
 import javax.swing.JPanel;
@@ -51,7 +48,7 @@ public class UpdateCheckDialog extends MyBaseDialog {
     private final JLabel lblText = new JLabel(LocaleTool.get("looking_for_updates_on_channel_1arg", ApplicationProperties.getChannel()));
     private final JProgressBar pbCheck = new JProgressBar();
     private final JLabel lbResult = new JLabel();
-    private final WebLink lbLink = new WebLink(StyleId.link);
+    private final LinkLabel lbLink = new LinkLabel();
     private final JButton btClose = new JButton(LocaleTool.get("close"));
 
     @PostConstruct
@@ -87,7 +84,7 @@ public class UpdateCheckDialog extends MyBaseDialog {
 
         getContentPane().add(panel, BorderLayout.CENTER);
 
-        setSize(500, 300);
+        packToSize(500, 300);
         center(getOwner());
     }
 
@@ -97,12 +94,9 @@ public class UpdateCheckDialog extends MyBaseDialog {
     }
 
     public void setLink(String uri) {
-        while (!lbLink.getActions().isEmpty()) {
-            lbLink.removeAction(lbLink.getActions().get(0));
-        }
-
+        lbLink.setText(uri);
+        lbLink.setUrl(uri);
         lbLink.setVisible(true);
-        lbLink.addAction(new UrlLinkAction(uri));
     }
 
     public void setProgressText(String text) {

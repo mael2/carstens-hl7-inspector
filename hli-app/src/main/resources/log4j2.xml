@@ -6,8 +6,8 @@
         </Console>
 
         <RollingFile name="MyFile"
-                     fileName="${env:APP_HOME}/logs/HL7 Inspector.log"
-                     filePattern="${env:APP_HOME}/logs/HL7 Inspector-%d{yyyy-MM-dd}-%i.log.zip">
+                     fileName="${env:APP_HOME}/logs/Carsten's HL7 Inspector.log"
+                     filePattern="${env:APP_HOME}/logs/Carsten's HL7 Inspector-%d{yyyy-MM-dd}-%i.log.zip">
             <!--<XMLLayout/>-->
             <PatternLayout pattern="%d{yyyy-MM-dd HH:mm:ss.SSS} [%t] %-5level %msg [%l]%n"/>
             <Policies>
@@ -17,7 +17,7 @@
         </RollingFile>
     </Appenders>
     <Loggers>
-        <Logger name="de.elomagic" level="trace" additivity="false">
+        <Logger name="de.elomagic" level="info" additivity="false">
             <AppenderRef ref="ConsoleStd"/>
             <AppenderRef ref="MyFile"/>
         </Logger>

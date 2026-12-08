@@ -40,7 +40,9 @@ public class MessageListModel extends ListModel<Message> {
     private final transient EventMessengerProcessor eventMessengerProcessor;
 
     public @Autowired MessageListModel(EventMessengerProcessor eventMessengerProcessor) {
-        super(true);
+        // unique=false: Message uses identity equals, so uniqueness scans were pure O(n) cost per add
+        // with no benefit during multi-message imports.
+        super(false);
 
         this.eventMessengerProcessor = eventMessengerProcessor;
     }

@@ -22,6 +22,7 @@ package de.elomagic.hl7inspector.platform.io.gson;
 
 import com.google.gson.TypeAdapter;
 import com.google.gson.stream.JsonReader;
+import com.google.gson.stream.JsonToken;
 import com.google.gson.stream.JsonWriter;
 
 import java.io.IOException;
@@ -41,6 +42,10 @@ public class PathAdapter extends TypeAdapter<Path> {
 
     @Override
     public Path read(JsonReader in) throws IOException {
+        if (in.peek() == JsonToken.NULL) {
+            in.nextNull();
+            return null;
+        }
         String p = in.nextString();
         return p == null ? null : Paths.get(p);
     }

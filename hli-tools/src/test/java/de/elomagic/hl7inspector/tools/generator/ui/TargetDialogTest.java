@@ -1,6 +1,6 @@
 package de.elomagic.hl7inspector.tools.generator.ui;
 
-import com.alee.laf.WebLookAndFeel;
+import com.formdev.flatlaf.FlatLightLaf;
 
 import de.elomagic.hl7inspector.tools.generator.TargetOptions;
 
@@ -15,7 +15,7 @@ class TargetDialogTest {
 
     @BeforeAll
     static void beforeEach() {
-        WebLookAndFeel.install();
+        FlatLightLaf.setup();
     }
 
     //@Test Fun fact....@Ignore seams to be also not work

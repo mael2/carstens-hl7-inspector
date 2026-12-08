@@ -20,8 +20,6 @@
  */
 package de.elomagic.hl7inspector.tools.compare;
 
-import com.alee.managers.style.StyleId;
-
 import de.elomagic.hl7inspector.platform.events.EventMessengerProcessor;
 import de.elomagic.hl7inspector.shared.configuration.SharedConfiguration;
 import de.elomagic.hl7inspector.shared.events.MessageNodeSelectionChangedEvent;
@@ -38,7 +36,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Scope;
 import org.springframework.stereotype.Component;
 
-import javax.annotation.PostConstruct;
+import jakarta.annotation.PostConstruct;
 import javax.swing.BorderFactory;
 import javax.swing.JEditorPane;
 import javax.swing.JScrollPane;
@@ -77,7 +75,6 @@ public class MessageHighlightPanel extends JScrollPane {
         Font font = configuration.getAppEditorTextFont();
 
         editMessage = new JEditorPane();
-        editMessage.putClientProperty(StyleId.STYLE_PROPERTY, StyleId.editorpane);
         editMessage.setContentType("text/html");
         editMessage.setEditable(false);
 

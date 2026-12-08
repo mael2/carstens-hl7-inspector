@@ -20,19 +20,16 @@
  */
 package de.elomagic.hl7inspector.app.desktop;
 
-import com.alee.extended.dock.SidebarButtonVisibility;
-import com.alee.extended.dock.WebDockablePane;
-import com.alee.managers.settings.Configuration;
-
 import de.elomagic.hl7inspector.app.desktop.messagelist.MessageListPanel;
+import de.elomagic.hl7inspector.platform.ui.components.DockablePane;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
 
-import javax.annotation.PostConstruct;
+import jakarta.annotation.PostConstruct;
 
 @Component
-public class MessageBorderPanel extends WebDockablePane {
+public class MessageBorderPanel extends DockablePane {
 
     private final MessageListPanel messageListPanel;
     private final ViewDetailSplitPanel viewDetailSplitPanel;
@@ -44,8 +41,7 @@ public class MessageBorderPanel extends WebDockablePane {
 
     @PostConstruct
     private void initUI() {
-        setSidebarButtonVisibility(SidebarButtonVisibility.always);
-        registerSettings(new Configuration("DetailPanel","state"));
+        registerSettings("DetailPanel");
 
         addFrame(messageListPanel);
         setContent(viewDetailSplitPanel);

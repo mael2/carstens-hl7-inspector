@@ -27,6 +27,7 @@ import de.elomagic.hl7inspector.shared.hl7.model.Message;
 import de.elomagic.hl7inspector.shared.hl7.model.Segment;
 
 import org.apache.commons.lang3.StringUtils;
+import org.apache.commons.lang3.Strings;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
@@ -75,7 +76,7 @@ public final class HL7Tool {
      */
     @Nullable
     public static HL7Path getHL7Path(@NotNull String message, @NotNull Point cursorPosition) {
-        if (!StringUtils.startsWith(message, "MSH")) {
+        if (!Strings.CS.startsWith(message, "MSH")) {
             return null;
         }
 
@@ -254,7 +255,7 @@ public final class HL7Tool {
      * @return Returns the delimiters of the message or null when no delimiters was found.
      */
     public static Delimiters getDelimiters(@Nullable String message, @Nullable Delimiters defaultDelimiters) {
-        if (StringUtils.startsWith(message, "MSH|") && StringUtils.length(message) > 8) {
+        if (Strings.CS.startsWith(message, "MSH|") && StringUtils.length(message) > 8) {
             return new Delimiters(message.substring(3));
         } else {
             return defaultDelimiters;

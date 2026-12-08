@@ -20,8 +20,6 @@
  */
 package de.elomagic.hl7inspector.app.editor.ui;
 
-import com.alee.managers.style.StyleId;
-
 import de.elomagic.hl7inspector.shared.events.EditValuePresenterEvent;
 import de.elomagic.hl7inspector.shared.events.MessageNodeSelectionChangedEvent;
 import de.elomagic.hl7inspector.shared.events.ShowDocumentFindBarEvent;
@@ -54,7 +52,7 @@ import org.springframework.context.annotation.Scope;
 import org.springframework.context.event.EventListener;
 import org.springframework.stereotype.Component;
 
-import javax.annotation.PostConstruct;
+import jakarta.annotation.PostConstruct;
 import javax.swing.BorderFactory;
 import javax.swing.JPopupMenu;
 import javax.swing.JScrollPane;
@@ -94,7 +92,6 @@ public class HL7Tree extends JScrollPane implements RefreshUIFacade, SetProfileF
     private void initUI() {
         setBorder(BorderFactory.createEmptyBorder());
 
-        tree.putClientProperty(StyleId.STYLE_PROPERTY, StyleId.tree);
         tree.setModel(model);
         tree.setRootVisible(false);
         tree.setExpandsSelectedPaths(true);

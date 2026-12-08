@@ -20,8 +20,7 @@
  */
 package de.elomagic.hl7inspector.app.ui;
 
-import com.alee.laf.combobox.WebComboBox;
-import com.alee.managers.style.StyleId;
+import com.formdev.flatlaf.FlatClientProperties;
 
 import de.elomagic.hl7inspector.app.desktop.DocumentsPanel;
 import de.elomagic.hl7inspector.app.desktop.messagelist.MessageListPanel;
@@ -38,6 +37,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.event.EventListener;
 import org.springframework.stereotype.Component;
 
+import javax.swing.JComboBox;
 import javax.swing.JComponent;
 import java.nio.charset.Charset;
 
@@ -46,7 +46,7 @@ public class EncodingStatusLineDescriptor implements StatusLineToolDescriptor {
 
     private final BeanFactory beanFactory;
 
-    private WebComboBox cbEncoding;
+    private JComboBox<Charset> cbEncoding;
 
     public @Autowired EncodingStatusLineDescriptor(BeanFactory beanFactory) {
         this.beanFactory = beanFactory;
@@ -60,7 +60,7 @@ public class EncodingStatusLineDescriptor implements StatusLineToolDescriptor {
     @Override
     public @NotNull JComponent getComponent() {
         cbEncoding = UIFactory.createCharsetComboBox();
-        cbEncoding.setStyleId(StyleId.comboboxUndecorated);
+        cbEncoding.putClientProperty(FlatClientProperties.STYLE, "borderWidth:0;focusWidth:0");
         cbEncoding.addActionListener(e -> changeEncoding((Charset)cbEncoding.getSelectedItem()));
 
         return cbEncoding;

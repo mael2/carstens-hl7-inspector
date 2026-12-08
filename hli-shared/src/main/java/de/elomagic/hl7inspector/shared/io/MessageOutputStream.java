@@ -23,7 +23,6 @@ package de.elomagic.hl7inspector.shared.io;
 import de.elomagic.hl7inspector.shared.hl7.model.Message;
 import de.elomagic.hl7inspector.platform.io.IOBytesWriteListener;
 
-import org.apache.logging.log4j.Level;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 import org.jetbrains.annotations.NotNull;
@@ -32,6 +31,7 @@ import java.io.BufferedOutputStream;
 import java.io.IOException;
 import java.io.OutputStream;
 import java.nio.charset.Charset;
+import java.nio.file.Files;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.concurrent.CompletableFuture;
@@ -53,7 +53,14 @@ public class MessageOutputStream extends OutputStream {
     }
 
     public void writeMessage(@NotNull Message message) throws IOException {
-        byte[] data = message.asText().getBytes(encoding);
+        // Prefer cached file bytes when present (avoids rebuilding large CDA trees via asText()).
+        byte[] data;
+        var meta = message.getMeta();
+        if (meta.getFile() != null && Files.isRegularFile(meta.getFile())) {
+            data = Files.readAllBytes(meta.getFile());
+        } else {
+            data = message.asText().getBytes(encoding);
+        }
         write(data);
         fireBytesSend(data, encoding);
         flush();
@@ -89,9 +96,17 @@ public class MessageOutputStream extends OutputStream {
 
     @Override
     public void write(int b) throws IOException {
-        LOGGER.printf(Level.TRACE, "Writing byte 0x%02X", b);
+        // No per-byte TRACE logging — with de.elomagic at TRACE this dominated send CPU for large CDA.
         out.write(b);
         bytesWritten++;
+    }
+
+    @Override
+    public void write(byte[] b, int off, int len) throws IOException {
+        // Bulk write — OutputStream's default implementation calls write(int) per byte,
+        // which dominated send time for large CDA payloads (~200KB+).
+        out.write(b, off, len);
+        bytesWritten += len;
     }
 
     @Override

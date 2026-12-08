@@ -20,19 +20,17 @@
  */
 package de.elomagic.hl7inspector.tools.valuepresenter;
 
-import com.alee.laf.list.ListCellParameters;
-import com.alee.laf.list.WebListCellRenderer;
+import javax.swing.DefaultListCellRenderer;
+import javax.swing.JList;
+import java.awt.Component;
 
-import javax.swing.*;
-import java.awt.*;
-
-public class ValueTypeDescriptionRenderer extends WebListCellRenderer<ValueTypeDescription, JList<ValueTypeDescription>, ListCellParameters<ValueTypeDescription, JList<ValueTypeDescription>>> {
+public class ValueTypeDescriptionRenderer extends DefaultListCellRenderer {
 
     @Override
-    public Component getListCellRendererComponent(JList list, Object value, int index, boolean isSelected, boolean cellHasFocus) {
+    public Component getListCellRendererComponent(JList<?> list, Object value, int index, boolean isSelected, boolean cellHasFocus) {
         super.getListCellRendererComponent(list, value, index, isSelected, cellHasFocus);
 
-        setText(((ValueTypeDescription)value).getDisplayText());
+        setText(value == null ? "" : ((ValueTypeDescription) value).getDisplayText());
 
         return this;
 

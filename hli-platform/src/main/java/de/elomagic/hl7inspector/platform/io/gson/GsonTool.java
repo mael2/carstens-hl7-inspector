@@ -40,6 +40,8 @@ import java.nio.charset.Charset;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.nio.file.attribute.FileTime;
+import java.util.Date;
 
 public class GsonTool {
 
@@ -51,8 +53,10 @@ public class GsonTool {
     public static Gson createGsonInstance() {
         return new GsonBuilder()
                 .setPrettyPrinting()
-                .registerTypeAdapter(Charset.class, new CharsetAdapter())
-                .registerTypeAdapter(Path.class, new PathAdapter())
+                .registerTypeAdapter(Date.class, new DateAdapter())
+                .registerTypeHierarchyAdapter(Charset.class, new CharsetAdapter())
+                .registerTypeHierarchyAdapter(FileTime.class, new FileTimeAdapter())
+                .registerTypeHierarchyAdapter(Path.class, new PathAdapter())
                 .create();
     }
 

@@ -22,6 +22,7 @@ package de.elomagic.hl7inspector.platform.io.gson;
 
 import com.google.gson.TypeAdapter;
 import com.google.gson.stream.JsonReader;
+import com.google.gson.stream.JsonToken;
 import com.google.gson.stream.JsonWriter;
 
 import java.io.IOException;
@@ -40,6 +41,10 @@ public class CharsetAdapter extends TypeAdapter<Charset> {
 
     @Override
     public Charset read(JsonReader in) throws IOException {
+        if (in.peek() == JsonToken.NULL) {
+            in.nextNull();
+            return null;
+        }
         return Charset.forName(in.nextString());
     }
 

@@ -20,10 +20,6 @@
  */
 package de.elomagic.hl7inspector.platform.ui;
 
-import com.alee.extended.filechooser.WebDirectoryChooser;
-import com.alee.laf.window.WebDialog;
-import com.alee.utils.SwingUtils;
-
 import de.elomagic.hl7inspector.platform.configuration.Configuration;
 import de.elomagic.hl7inspector.platform.ui.listener.PathSelectedListener;
 import de.elomagic.hl7inspector.platform.ui.components.MyBaseDialog;
@@ -36,6 +32,7 @@ import org.jetbrains.annotations.Nullable;
 
 import javax.swing.JButton;
 import javax.swing.JCheckBox;
+import javax.swing.JDialog;
 import javax.swing.JFileChooser;
 import javax.swing.JLabel;
 import javax.swing.JOptionPane;
@@ -46,7 +43,6 @@ import javax.swing.filechooser.FileFilter;
 import java.awt.BorderLayout;
 import java.awt.KeyboardFocusManager;
 import java.awt.Window;
-import java.io.File;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.Arrays;
@@ -91,7 +87,7 @@ public final class SimpleDialog {
         void choose(SelectionChosenEvent event);
     }
 
-    static class Dialog extends WebDialog<Dialog> {
+    static class Dialog extends JDialog {
 
         Dialog() {
             super(SimpleDialog.getParent());
@@ -224,9 +220,11 @@ public final class SimpleDialog {
     public static void chooseDirectory(@Nullable Path initDirectory, @NotNull PathSelectedListener listener) {
         Path folder = initDirectory == null ? Configuration.getInstance().getAppFilesLastUsedFolder() : initDirectory;
 
-        File result = WebDirectoryChooser.showDialog(getParent(), LocaleTool.get("choose_folder"), folder.toFile());
-        if (result != null) {
-            listener.actionPerformed(new PathSelectedListener.PathSelectedEvent(result.toPath()));
+        JFileChooser fc = new JFileChooser(folder.toFile());
+        fc.setFileSelectionMode(JFileChooser.DIRECTORIES_ONLY);
+        fc.setDialogTitle(LocaleTool.get("choose_folder"));
+        if (fc.showOpenDialog(getParent()) == JFileChooser.APPROVE_OPTION && fc.getSelectedFile() != null) {
+            listener.actionPerformed(new PathSelectedListener.PathSelectedEvent(fc.getSelectedFile().toPath()));
         }
     }
 
@@ -236,9 +234,13 @@ public final class SimpleDialog {
      * @return File path when user has approve selection otherwise initDirectory
      */
     public static Path chooseDirectory(@NotNull Path initDirectory) {
-        File result = WebDirectoryChooser.showDialog(getParent(), LocaleTool.get("choose_folder"), initDirectory.toFile());
-
-        return result == null ? initDirectory : result.toPath();
+        JFileChooser fc = new JFileChooser(initDirectory.toFile());
+        fc.setFileSelectionMode(JFileChooser.DIRECTORIES_ONLY);
+        fc.setDialogTitle(LocaleTool.get("choose_folder"));
+        if (fc.showOpenDialog(getParent()) == JFileChooser.APPROVE_OPTION && fc.getSelectedFile() != null) {
+            return fc.getSelectedFile().toPath();
+        }
+        return initDirectory;
     }
 
     private static String getFormattedExceptionText(@NotNull Exception e, int maxLines) {
@@ -302,7 +304,7 @@ public final class SimpleDialog {
                 })
                 .toArray(JButton[]::new);
 
-        SwingUtils.equalizeComponentsWidth(buttons);
+        UIFactory.equalizeComponentsWidth(buttons);
 
         JPanel grid = FormBuilder.createBuilder()
                 .addRowSpacer()
@@ -323,10 +325,14 @@ public final class SimpleDialog {
 
         dialog.add(grid, BorderLayout.CENTER);
         dialog.pack();
-        dialog.center();
+        dialog.setLocationRelativeTo(getParent());
         dialog.setVisible(true);
 
-        return new SelectionChosenEvent(result.get(), options[result.get()], enableRemember && cbDontAskAgain.isSelected());
+        int idx = result.get();
+        if (idx < 0 || idx >= options.length) {
+            idx = NO_OPTION;
+        }
+        return new SelectionChosenEvent(idx, options[idx], enableRemember && cbDontAskAgain.isSelected());
     }
 
     private static void showExtendedDialog(String headerText, String message, int messageType) {

@@ -20,21 +20,19 @@
  */
 package de.elomagic.hl7inspector.platform.ui.components;
 
-import com.alee.extended.tab.DocumentData;
-import com.alee.extended.tab.WebDocumentPane;
-
 import de.elomagic.hl7inspector.platform.events.OpenToolTabDocumentEvent;
 
 import org.apache.commons.lang3.StringUtils;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
+import org.jetbrains.annotations.NotNull;
 import org.springframework.beans.factory.BeanFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.BeanFactoryAnnotationUtils;
 import org.springframework.context.event.EventListener;
 import org.springframework.stereotype.Component;
 
-import javax.annotation.PostConstruct;
+import jakarta.annotation.PostConstruct;
 import javax.swing.SwingConstants;
 import java.lang.reflect.InvocationTargetException;
 
@@ -42,7 +40,7 @@ import java.lang.reflect.InvocationTargetException;
  * Tool panel which will group all tool feature like sending, receiving, etc.
  */
 @Component
-public class ToolTabPanel extends WebDocumentPane<DocumentData<?>> {
+public class ToolTabPanel extends DocumentTabPane<DocumentData<?>> {
 
     private static final Logger LOGGER = LogManager.getLogger(ToolTabPanel.class);
 
@@ -56,7 +54,12 @@ public class ToolTabPanel extends WebDocumentPane<DocumentData<?>> {
     @PostConstruct
     private void initUI() {
         setVisible(false);
-        setTabbedPaneCustomizer(tabbedPane -> tabbedPane.setTabPlacement (SwingConstants.BOTTOM ));
+        setTabPlacement(SwingConstants.BOTTOM);
+    }
+
+    @Override
+    protected void onDocumentClosed(@NotNull DocumentData<?> document) {
+        setVisible(!getDocuments().isEmpty());
     }
 
     @EventListener
@@ -67,7 +70,7 @@ public class ToolTabPanel extends WebDocumentPane<DocumentData<?>> {
             if (c == null) {
                 throw new IllegalArgumentException("Unable to handle event. Event doesn't contains a component or component class.");
             } else if (e.getVisible() == null ? getDocument(c.getId()) == null : e.getVisible()) {
-                openDocument(new DocumentData<>(c.getId(), c.getTitle(), c));
+                openDocument(new DocumentData<>(c.getId(), c.getIcon(), c.getTitle(), c));
             } else {
                 closeDocument(c.getId());
             }

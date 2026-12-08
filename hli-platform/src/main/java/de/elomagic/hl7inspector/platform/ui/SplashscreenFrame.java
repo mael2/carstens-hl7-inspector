@@ -20,8 +20,6 @@
  */
 package de.elomagic.hl7inspector.platform.ui;
 
-import com.alee.laf.window.WindowMethodsImpl;
-
 import de.elomagic.hl7inspector.platform.ApplicationProperties;
 import de.elomagic.hl7inspector.platform.utils.LocaleTool;
 
@@ -48,7 +46,7 @@ public class SplashscreenFrame extends JFrame {
         setAlwaysOnTop(true);
         setIconImages(ApplicationProperties.getIcons());
         setTitle(LocaleTool.get("starting_app"));
-        WindowMethodsImpl.center(this);
+        setLocationRelativeTo(null);
 
         statusLabel.setHorizontalAlignment(SwingConstants.RIGHT);
         statusLabel.setBorder(BorderFactory.createEmptyBorder(3,3,3,3));

@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 
 #
-# This script create a fancy DMG for the HL7 Inspector.
+# This script create a fancy DMG for the Carsten's HL7 Inspector.
 #
 # Scripts runs only on MacOS and require installed "create-dmg" ( https://github.com/create-dmg/create-dmg ).
 #
@@ -15,7 +15,7 @@ echo
 #APP_VERSION=2.5.2
 #URL=https://api.bitbucket.org/2.0/repositories/crambow/hl7inspector/downloads
 URL=https://files.hl7inspector.com
-NAME="HL7 Inspector"
+NAME="Carsten's HL7 Inspector"
 APP_NAME="$NAME.app"
 SOURCE_FOLDER="/Volumes/$NAME $APP_VERSION"
 TARGET_IMAGE_FILE="./target/$NAME $APP_VERSION Installer.dmg"

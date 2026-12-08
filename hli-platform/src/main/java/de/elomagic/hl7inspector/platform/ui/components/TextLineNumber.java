@@ -20,15 +20,15 @@
  */
 package de.elomagic.hl7inspector.platform.ui.components;
 
-import com.alee.laf.panel.WebPanel;
+import com.formdev.flatlaf.FlatLaf;
 
 import de.elomagic.hl7inspector.platform.ui.listener.SimplifyDocumentListener;
-import de.elomagic.hl7inspector.platform.ui.themes.SkinExtensionStyles;
 
 import org.apache.commons.lang3.StringUtils;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
+import javax.swing.JPanel;
 import javax.swing.SwingUtilities;
 import javax.swing.border.Border;
 import javax.swing.border.CompoundBorder;
@@ -53,7 +53,7 @@ import java.beans.PropertyChangeEvent;
 /**
  * Based and adopted from project https://github.com/wandora-team/wandora/blob/master/src/org/wandora/utils/swing/TextLineNumber.java
  */
-public class TextLineNumber extends WebPanel {
+public class TextLineNumber extends JPanel {
 
     public static final float LEFT = 0.0f;
     public static final float CENTER = 0.5f;
@@ -100,10 +100,12 @@ public class TextLineNumber extends WebPanel {
      * minimum width of the component
      */
     public TextLineNumber(JTextComponent component, int minimumDisplayDigits) {
-        super(SkinExtensionStyles.panelTextLines);
+        super();
 
         this.component = component;
 
+        setOpaque(true);
+        setForeground(new Color(127, 127, 127));
         setFont(component.getFont());
 
         setBorderGap(2);
@@ -256,8 +258,7 @@ public class TextLineNumber extends WebPanel {
                 lineNumber++;
 
                 if (isCurrentLine(lineNumber)) {
-                    // Not pretty but it works
-                    boolean lightSkin = getSkin().getId().contains("light");
+                    boolean lightSkin = !FlatLaf.isLafDark();
                     g.setColor(lightSkin ? FONT_COLOR_LIGHT : FONT_COLOR_DARK);
                 } else {
                     g.setColor(getForeground());

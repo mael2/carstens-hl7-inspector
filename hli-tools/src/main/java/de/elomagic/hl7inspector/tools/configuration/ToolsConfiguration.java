@@ -126,7 +126,7 @@ public final class ToolsConfiguration {
 
         try {
             bean.getTlsOptions().setClientAuthenticationPrivateKey(SimpleCrypt.decryptToString(configuration.getProperty(ToolsConfigurationKey.TOOLS_NETWORK_SENDER_TLS_CLIENT_AUTH_PRIVATE_KEY, String.class, null)));
-            bean.getTlsOptions().setClientAuthenticationPassword(SimpleCrypt.decryptToChars(configuration.getProperty(ToolsConfigurationKey.TOOLS_NETWORK_SENDER_TLS_CLIENT_AUTH_PASSWORD, String.class, null)));
+            bean.getTlsOptions().setClientAuthenticationPassword(decryptToChars(configuration.getProperty(ToolsConfigurationKey.TOOLS_NETWORK_SENDER_TLS_CLIENT_AUTH_PASSWORD, String.class, null)));
         } catch(Exception ex) {
             // Simple log and don't raise exception?
             LOGGER.error(ex.getMessage(), ex);
@@ -147,7 +147,7 @@ public final class ToolsConfiguration {
         configuration.setProperty(ToolsConfigurationKey.TOOLS_NETWORK_SENDER_TLS_SERVER_CERTIFICATES, bean.getTlsOptions().getCertificates());
         configuration.setProperty(ToolsConfigurationKey.TOOLS_NETWORK_SENDER_TLS_CLIENT_AUTH_ENABLED, bean.getTlsOptions().isClientAuthenticationEnabled());
         configuration.setProperty(ToolsConfigurationKey.TOOLS_NETWORK_SENDER_TLS_CLIENT_AUTH_PRIVATE_KEY, SimpleCrypt.encrypt(bean.getTlsOptions().getClientAuthenticationPrivateKey()));
-        configuration.setProperty(ToolsConfigurationKey.TOOLS_NETWORK_SENDER_TLS_CLIENT_AUTH_PASSWORD, SimpleCrypt.encrypt(bean.getTlsOptions().getClientAuthenticationPassword()));
+        configuration.setProperty(ToolsConfigurationKey.TOOLS_NETWORK_SENDER_TLS_CLIENT_AUTH_PASSWORD, encryptChars(bean.getTlsOptions().getClientAuthenticationPassword()));
     }
 
     @NotNull
@@ -160,7 +160,7 @@ public final class ToolsConfiguration {
         bean.getTlsOptions().setClientAuthenticationCertificates(configuration.getProperty(ToolsConfigurationKey.TOOLS_NETWORK_RECEIVER_TLS_CLIENT_AUTH_CERTIFICATES, String.class, null));
 
         try {
-            bean.getTlsOptions().setPassword(SimpleCrypt.decryptToChars(configuration.getProperty(ToolsConfigurationKey.TOOLS_NETWORK_RECEIVER_TLS_PASSWORD, String.class, null)));
+            bean.getTlsOptions().setPassword(decryptToChars(configuration.getProperty(ToolsConfigurationKey.TOOLS_NETWORK_RECEIVER_TLS_PASSWORD, String.class, null)));
             bean.getTlsOptions().setPrivateKey(SimpleCrypt.decryptToString(configuration.getProperty(ToolsConfigurationKey.TOOLS_NETWORK_RECEIVER_TLS_PRIVATE_KEY, String.class, null)));
         } catch(Exception ex) {
             // Simple log and don't raise exception?
@@ -174,9 +174,21 @@ public final class ToolsConfiguration {
         configuration.setProperty(ToolsConfigurationKey.TOOLS_NETWORK_RECEIVER_PORT, bean.getPort());
         configuration.setProperty(ToolsConfigurationKey.TOOLS_NETWORK_RECEIVER_TLS_ENABLED, bean.getTlsOptions().isEnabled());
         configuration.setProperty(ToolsConfigurationKey.TOOLS_NETWORK_RECEIVER_TLS_PRIVATE_KEY, SimpleCrypt.encrypt(bean.getTlsOptions().getPrivateKey()));
-        configuration.setProperty(ToolsConfigurationKey.TOOLS_NETWORK_RECEIVER_TLS_PASSWORD, SimpleCrypt.encrypt(bean.getTlsOptions().getPassword()));
+        configuration.setProperty(ToolsConfigurationKey.TOOLS_NETWORK_RECEIVER_TLS_PASSWORD, encryptChars(bean.getTlsOptions().getPassword()));
         configuration.setProperty(ToolsConfigurationKey.TOOLS_NETWORK_RECEIVER_TLS_CLIENT_AUTH_ENABLED, bean.getTlsOptions().isClientAuthenticationEnabled());
         configuration.setProperty(ToolsConfigurationKey.TOOLS_NETWORK_RECEIVER_TLS_CLIENT_AUTH_CERTIFICATES, bean.getTlsOptions().getClientAuthenticationCertificates());
+    }
+
+    @Nullable
+    private static char[] decryptToChars(@Nullable String value) {
+        // Avoid SimpleCrypt.decryptToChars/encrypt(char[]) which reference Bouncy Castle's removed pqc CharUtils/ByteUtils
+        String plain = SimpleCrypt.decryptToString(value);
+        return plain == null ? null : plain.toCharArray();
+    }
+
+    @Nullable
+    private static String encryptChars(@Nullable char[] value) {
+        return value == null ? null : SimpleCrypt.encrypt(new String(value));
     }
 
     public int getValuePresenterStringMaxSize() {

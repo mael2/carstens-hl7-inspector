@@ -35,8 +35,6 @@ import de.elomagic.hl7inspector.platform.utils.LocaleTool;
 import org.jetbrains.annotations.NotNull;
 
 import java.awt.BorderLayout;
-import java.awt.Dimension;
-
 public class GeneratorOptionsDialogFactory<T extends AbstractGeneratorOptions> extends FormDialog<T> {
 
     private AbstractSequencerUI<T> ui;
@@ -46,7 +44,7 @@ public class GeneratorOptionsDialogFactory<T extends AbstractGeneratorOptions> e
         dialog.ui = ui;
         dialog.bindBean(options);
         dialog.getContentPane().add(dialog.ui, BorderLayout.CENTER);
-        dialog.setSize(new Dimension(640, 480));
+        dialog.packToSize(640, 480);
         dialog.setModal(true);
         dialog.setTitle(LocaleTool.get(dialog.ui.getTitle()));
         dialog.getBanner().setVisible(false);

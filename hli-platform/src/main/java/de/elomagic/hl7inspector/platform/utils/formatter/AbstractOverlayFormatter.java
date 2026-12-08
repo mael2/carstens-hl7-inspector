@@ -20,67 +20,61 @@
  */
 package de.elomagic.hl7inspector.platform.utils.formatter;
 
-import com.alee.api.data.BoxOrientation;
-import com.alee.extended.overlay.AlignedOverlay;
-import com.alee.extended.overlay.WebOverlay;
-import com.alee.laf.label.WebLabel;
-import com.alee.managers.tooltip.TooltipWay;
-
+import com.formdev.flatlaf.FlatClientProperties;
 import de.elomagic.hl7inspector.platform.ui.themes.IconThemeManager;
 import de.elomagic.hl7inspector.platform.utils.LocaleTool;
 
-import org.jetbrains.annotations.NotNull;
-
 import javax.swing.JFormattedTextField;
+import javax.swing.JLabel;
 import javax.swing.SwingUtilities;
 import javax.swing.text.DefaultFormatter;
-import java.awt.Insets;
 
 public class AbstractOverlayFormatter extends DefaultFormatter {
 
     public static final String ID_FORMATTER = "^([a-z])([a-z]|[0-9])*$";
 
-    private final WebOverlay overlay;
-    private final WebLabel overlayLabel = new WebLabel(IconThemeManager.getImageIcon("error-12.png"));
+    private final JLabel overlayLabel = new JLabel(IconThemeManager.getImageIcon("error-12.png"));
+    private JFormattedTextField textField;
 
-    public AbstractOverlayFormatter(@NotNull WebOverlay overlay) {
+    public AbstractOverlayFormatter() {
         super();
 
         setOverwriteMode(false);
 
-        this.overlay = overlay;
-
-        overlayLabel.setToolTip(LocaleTool.get("invalid_input_please_correct_them"), TooltipWay.down);
+        overlayLabel.setToolTipText(LocaleTool.get("invalid_input_please_correct_them"));
+        overlayLabel.setVisible(false);
     }
 
     @Override
     public void install(JFormattedTextField ftf) {
         super.install(ftf);
 
-        if (overlay.getContent() == null) {
-            overlay.setContent(ftf);
+        this.textField = ftf;
+        if (ftf != null) {
+            ftf.putClientProperty(FlatClientProperties.TEXT_FIELD_TRAILING_COMPONENT, overlayLabel);
         }
     }
 
     protected void showOverlay() {
-        SwingUtilities.invokeLater (() -> {
-            if (overlay.getOverlayCount () == 0) {
-                overlay.addOverlay (
-                        new AlignedOverlay(
-                                overlayLabel,
-                                BoxOrientation.right,
-                                BoxOrientation.top,
-                                new Insets(0, 0, 0, 3)
-                        )
-                );
+        SwingUtilities.invokeLater(() -> {
+            overlayLabel.setVisible(true);
+            if (textField != null) {
+                textField.putClientProperty(FlatClientProperties.OUTLINE, FlatClientProperties.OUTLINE_ERROR);
+                textField.revalidate();
+                textField.repaint();
             }
         });
     }
 
     protected void removeOverlay() {
-        if (overlay.getOverlayCount () > 0) {
-            overlay.removeOverlay ( overlayLabel );
-        }
+        SwingUtilities.invokeLater(() -> {
+            overlayLabel.setVisible(false);
+            if (textField != null) {
+                textField.putClientProperty(FlatClientProperties.OUTLINE, null);
+                textField.revalidate();
+                textField.repaint();
+            }
+        });
     }
 
 }

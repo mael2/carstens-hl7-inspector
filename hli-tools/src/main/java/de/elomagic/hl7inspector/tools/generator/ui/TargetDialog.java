@@ -98,7 +98,7 @@ public class TargetDialog extends FormDialog<TargetOptions> {
 
         getContentPane().add(grid, BorderLayout.CENTER);
 
-        setSize(700, getPreferredSize().height);
+        packToSize(700, 0);
     }
 
     private void handlePathSelectedEvent(PathSelectedListener.PathSelectedEvent e) {

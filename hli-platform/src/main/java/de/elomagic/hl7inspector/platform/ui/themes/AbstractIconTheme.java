@@ -20,7 +20,6 @@
  */
 package de.elomagic.hl7inspector.platform.ui.themes;
 
-import com.alee.managers.style.Skin;
 import de.elomagic.hl7inspector.platform.utils.LocaleTool;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
@@ -29,6 +28,7 @@ import org.jetbrains.annotations.Nullable;
 import org.springframework.core.io.ClassPathResource;
 
 import javax.swing.ImageIcon;
+import javax.swing.LookAndFeel;
 import java.io.IOException;
 import java.io.InputStream;
 import java.net.URL;
@@ -47,7 +47,11 @@ public abstract class AbstractIconTheme implements Comparable<AbstractIconTheme>
     protected abstract String getResourcePath();
 
     @NotNull
-    public abstract Class<? extends Skin> getSkin();
+    public abstract Class<? extends LookAndFeel> getLookAndFeelClass();
+
+    public boolean isDark() {
+        return false;
+    }
 
     @NotNull
     public String getDisplayName() {

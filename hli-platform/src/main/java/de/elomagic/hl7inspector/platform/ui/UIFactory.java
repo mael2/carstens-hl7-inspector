@@ -20,15 +20,13 @@
  */
 package de.elomagic.hl7inspector.platform.ui;
 
-import com.alee.extended.overlay.WebOverlay;
-import com.alee.laf.combobox.WebComboBox;
-import com.alee.laf.panel.WebPanel;
-import com.alee.managers.style.StyleId;
+import com.formdev.flatlaf.FlatClientProperties;
 
 import de.elomagic.hl7inspector.platform.ui.actions.GenericAction;
+import de.elomagic.hl7inspector.platform.ui.components.GradientLabel;
+import de.elomagic.hl7inspector.platform.ui.components.GradientPanel;
 import de.elomagic.hl7inspector.platform.ui.listener.GenericListener;
 import de.elomagic.hl7inspector.platform.ui.themes.IconThemeManager;
-import de.elomagic.hl7inspector.platform.ui.themes.SkinExtensionStyles;
 import de.elomagic.hl7inspector.platform.utils.LocaleTool;
 import de.elomagic.hl7inspector.platform.utils.formatter.DateOverlayFormatter;
 import de.elomagic.hl7inspector.platform.utils.formatter.RegExOverlayFormatter;
@@ -44,9 +42,11 @@ import javax.swing.border.EmptyBorder;
 import javax.swing.plaf.FontUIResource;
 import javax.swing.text.DefaultFormatterFactory;
 import java.awt.BorderLayout;
+import java.awt.Component;
 import java.awt.Dimension;
 import java.awt.Font;
 import java.awt.GraphicsEnvironment;
+import java.awt.event.MouseEvent;
 import java.nio.charset.Charset;
 import java.nio.charset.StandardCharsets;
 import java.text.DateFormat;
@@ -77,13 +77,11 @@ public class UIFactory {
 
     @NotNull
     public static JLabel createH2Label(@Nls @NotNull @PropertyKey(resourceBundle = LocaleTool.DEFAULT_BUNDLE) String textKey) {
-        JLabel title = createLabel(LocaleTool.get(textKey));
+        JLabel title = new GradientLabel(LocaleTool.get(textKey));
 
-        title.setBackground(UIManager.getColor("activeCaptionBorder"));
-        title.setForeground(UIManager.getColor("activeCaptionText"));
+        title.setForeground(UIManager.getColor("Label.foreground"));
         title.setFont(title.getFont().deriveFont(Font.BOLD));
-        title.setOpaque(true);
-        title.setBorder(BorderFactory.createEmptyBorder(3, 3, 3, 3));
+        title.setBorder(BorderFactory.createEmptyBorder(3, 6, 3, 6));
 
         return title;
     }
@@ -115,10 +113,8 @@ public class UIFactory {
         iconLabel.setPreferredSize(new Dimension(50, 50));
         iconLabel.setIcon(icon);
 
-        WebPanel b = new WebPanel();
-        b.setLayout(new BorderLayout());
+        GradientPanel b = new GradientPanel(new BorderLayout());
         b.setBorder(BorderFactory.createEmptyBorder(3, 3, 3, 3));
-        b.setStyleId(SkinExtensionStyles.dialogBanner);
         b.add(BorderLayout.CENTER, nestedPane);
         b.add(BorderLayout.EAST, iconLabel);
 
@@ -137,7 +133,8 @@ public class UIFactory {
         T result;
         try {
             result = c.getConstructor(String.class).newInstance(text);
-            result.putClientProperty( StyleId.STYLE_PROPERTY, StyleId.buttonHover);
+            result.putClientProperty(FlatClientProperties.BUTTON_TYPE, FlatClientProperties.BUTTON_TYPE_TOOLBAR_BUTTON);
+            result.setFocusable(false);
         } catch(ReflectiveOperationException e) {
             throw new UIFactoryException(e.getMessage(), e);
         }
@@ -160,7 +157,8 @@ public class UIFactory {
             GenericAction action = new GenericAction(listener).setSmallIcon(iconName);
 
             result = c.getConstructor(Action.class).newInstance(action);
-            result.putClientProperty( StyleId.STYLE_PROPERTY, StyleId.buttonIconHover);
+            result.putClientProperty(FlatClientProperties.BUTTON_TYPE, FlatClientProperties.BUTTON_TYPE_TOOLBAR_BUTTON);
+            result.setFocusable(false);
         } catch(ReflectiveOperationException e) {
             throw new UIFactoryException(e.getMessage(), e);
         }
@@ -180,7 +178,8 @@ public class UIFactory {
         T result;
         try {
             result = c.getConstructor(Action.class).newInstance(action);
-            result.putClientProperty( StyleId.STYLE_PROPERTY, StyleId.buttonIconHover);
+            result.putClientProperty(FlatClientProperties.BUTTON_TYPE, FlatClientProperties.BUTTON_TYPE_TOOLBAR_BUTTON);
+            result.setFocusable(false);
         } catch(ReflectiveOperationException e) {
             throw new UIFactoryException(e.getMessage(), e);
         }
@@ -197,7 +196,6 @@ public class UIFactory {
                 .toArray(Font[]::new);
 
         JComboBox<Font> cbFont = new JComboBox<>(fonts);
-        cbFont.putClientProperty(StyleId.STYLE_PROPERTY, StyleId.combobox);
         cbFont.setRenderer(new FontNameListCellRenderer());
         cbFont.setEditable(false);
 
@@ -205,9 +203,9 @@ public class UIFactory {
     }
 
     @NotNull
-    public static WebComboBox createCharsetComboBox() {
-        WebComboBox cb = new WebComboBox(new Charset[]{
-                StandardCharsets.ISO_8859_1 ,
+    public static JComboBox<Charset> createCharsetComboBox() {
+        JComboBox<Charset> cb = new JComboBox<>(new Charset[]{
+                StandardCharsets.ISO_8859_1,
                 StandardCharsets.US_ASCII,
                 StandardCharsets.UTF_8,
                 StandardCharsets.UTF_16BE,
@@ -224,37 +222,48 @@ public class UIFactory {
     }
 
     /**
-     * Wrapped an empty {@link JFormattedTextField} with an regular expression formatter which overlays with an error icon when validation failed.
+     * Configures a {@link JFormattedTextField} with a regular expression formatter that shows a trailing error icon when validation fails.
      * @param textField A text field
      * @param regex Regular expression
-     * @return Returns a web overlay container with the given text field
+     * @return Returns the configured text field
      */
     @NotNull
-    public static WebOverlay wrapFormattedTextField(@NotNull JFormattedTextField textField, @NotNull String regex) {
-        WebOverlay overlay = new WebOverlay();
-
+    public static JFormattedTextField wrapFormattedTextField(@NotNull JFormattedTextField textField, @NotNull String regex) {
         textField.setFocusLostBehavior(JFormattedTextField.PERSIST);
-        textField.setFormatterFactory(new DefaultFormatterFactory(new RegExOverlayFormatter(overlay, regex)));
-        overlay.setContent(textField);
+        textField.setFormatterFactory(new DefaultFormatterFactory(new RegExOverlayFormatter(regex)));
 
-        return overlay;
+        return textField;
     }
 
     /**
-     * Wrapped an empty {@link JFormattedTextField} with an date format which overlays with an error icon when validation failed.
+     * Configures a {@link JFormattedTextField} with a date format that shows a trailing error icon when validation fails.
      * @param textField A text field
      * @param dateFormat Date format
-     * @return Returns a web overlay container with the given text field
+     * @return Returns the configured text field
      */
     @NotNull
-    public static WebOverlay wrapFormattedTextField(@NotNull JFormattedTextField textField, @NotNull DateFormat dateFormat) {
-        WebOverlay overlay = new WebOverlay();
-
+    public static JFormattedTextField wrapFormattedTextField(@NotNull JFormattedTextField textField, @NotNull DateFormat dateFormat) {
         textField.setFocusLostBehavior(JFormattedTextField.PERSIST);
-        textField.setFormatterFactory(new DefaultFormatterFactory(new DateOverlayFormatter(overlay, dateFormat)));
-        overlay.setContent (textField);
+        textField.setFormatterFactory(new DefaultFormatterFactory(new DateOverlayFormatter(dateFormat)));
 
-        return overlay;
+        return textField;
+    }
+
+    public static void equalizeComponentsWidth(@NotNull Component... components) {
+        int maxWidth = Arrays.stream(components)
+                .mapToInt(c -> c.getPreferredSize().width)
+                .max()
+                .orElse(0);
+        if (maxWidth > 0) {
+            Arrays.stream(components).forEach(c -> {
+                Dimension pref = c.getPreferredSize();
+                c.setPreferredSize(new Dimension(maxWidth, pref.height));
+            });
+        }
+    }
+
+    public static boolean isDoubleClick(@NotNull MouseEvent e) {
+        return SwingUtilities.isLeftMouseButton(e) && e.getClickCount() == 2;
     }
 
     public static void setDefaultUIFont(){

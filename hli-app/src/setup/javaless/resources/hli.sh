@@ -13,7 +13,7 @@ then
         -jar "$APP_HOME/libs/${project.build.finalName}.jar" \
         $CLASS_LAUNCHER $CMD_LINE_ARGS
 else
-    echo No Java 11 found.
-    echo Please install Java 11 at first and then try again.
+    echo No Java 21 found.
+    echo Please install Java 21 at first and then try again.
 fi
 

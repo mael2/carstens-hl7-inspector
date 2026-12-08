@@ -20,51 +20,49 @@
  */
 package de.elomagic.hl7inspector.platform.ui;
 
-import com.alee.laf.combobox.ComboBoxCellParameters;
-import com.alee.laf.combobox.WebComboBoxRenderer;
-import com.alee.laf.panel.WebPanel;
-import com.alee.managers.style.StyleId;
-import de.elomagic.hl7inspector.platform.ui.themes.SkinExtensionStyles;
-
 import javax.swing.Box;
 import javax.swing.BoxLayout;
-import javax.swing.JComponent;
+import javax.swing.DefaultListCellRenderer;
 import javax.swing.JLabel;
 import javax.swing.JList;
+import javax.swing.JPanel;
 import java.awt.Component;
 import java.awt.Dimension;
 import java.awt.Font;
 
-public class FontNameListCellRenderer extends WebComboBoxRenderer<Font, JList<Font>, ComboBoxCellParameters<Font, JList<Font>>> {
+public class FontNameListCellRenderer extends DefaultListCellRenderer {
 
     @Override
-    public Component getListCellRendererComponent(JList list, Object value, int index, boolean isSelected, boolean cellHasFocus) {
-
-        JComponent c = (JComponent)super.getListCellRendererComponent(list, value, index, isSelected, cellHasFocus);
-        Font font = (Font)value;
+    public Component getListCellRendererComponent(JList<?> list, Object value, int index, boolean isSelected, boolean cellHasFocus) {
+        JLabel c = (JLabel) super.getListCellRendererComponent(list, value, index, isSelected, cellHasFocus);
+        if (!(value instanceof Font font)) {
+            return c;
+        }
 
         JLabel labelName = new JLabel(font.getName());
+        labelName.setForeground(c.getForeground());
+
+        JLabel labelSep = new JLabel("-");
+        labelSep.setForeground(c.getForeground());
 
         JLabel labelSample = new JLabel("HL7 Inspector, 你好");
-        labelSample.setFont(font.deriveFont((float)c.getFont().getSize()));
+        labelSample.setFont(font.deriveFont((float) c.getFont().getSize()));
+        labelSample.setForeground(c.getForeground());
 
-        WebPanel panel = new WebPanel();
+        JPanel panel = new JPanel();
         panel.setLayout(new BoxLayout(panel, BoxLayout.X_AXIS));
-        if (isSelected) {
-            panel.setStyleId(SkinExtensionStyles.panelGradientY);
-        }
-        panel.putClientProperty(StyleId.STYLE_PROPERTY, c.getClientProperty(StyleId.STYLE_PROPERTY));
+        panel.setBackground(c.getBackground());
         panel.setOpaque(true);
+        panel.setBorder(c.getBorder());
         panel.setPreferredSize(c.getPreferredSize());
         panel.add(Box.createRigidArea(new Dimension(3, 0)));
         panel.add(labelName);
         panel.add(Box.createRigidArea(new Dimension(5, 0)));
-        panel.add(new JLabel("-"));
+        panel.add(labelSep);
         panel.add(Box.createRigidArea(new Dimension(5, 0)));
         panel.add(labelSample);
 
         return panel;
-
     }
 
 }

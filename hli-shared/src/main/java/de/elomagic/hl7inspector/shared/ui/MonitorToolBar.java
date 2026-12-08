@@ -20,13 +20,12 @@
  */
 package de.elomagic.hl7inspector.shared.ui;
 
-import com.alee.managers.style.StyleId;
-import com.alee.managers.style.StyleManager;
 import de.elomagic.hl7inspector.platform.ui.UIFactory;
 import de.elomagic.hl7inspector.platform.ui.actions.ClearAllAction;
 import de.elomagic.hl7inspector.platform.ui.actions.SaveFileAsAction;
 
 import javax.swing.AbstractButton;
+import javax.swing.BorderFactory;
 import javax.swing.JButton;
 import javax.swing.JToolBar;
 import javax.swing.SwingConstants;
@@ -40,7 +39,7 @@ public class MonitorToolBar extends JToolBar {
         setOrientation(SwingConstants.VERTICAL);
         setFloatable(false);
         setRollover(true);
-        StyleManager.setStyleId(this, StyleId.toolbarUndecorated);
+        setBorder(BorderFactory.createEmptyBorder());
 
         add(UIFactory.createFlatIconButton(JButton.class, new ClearAllAction(e -> dialog.clear())));
         add(UIFactory.createFlatIconButton(JButton.class, new SaveFileAsAction(e -> dialog.saveLog())));
